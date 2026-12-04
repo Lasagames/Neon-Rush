@@ -150,17 +150,17 @@
             fill: currentColor;
         }
 
-        /* Menu Principal Fun */
+        /* Menu Principal Centré & en Lévitation */
         #start-screen {
             position: absolute;
             inset: 0;
-            background: linear-gradient(90deg, rgba(7, 7, 13, 0.88) 0%, rgba(7, 7, 13, 0.45) 50%, rgba(7, 7, 13, 0.1) 100%);
+            background: radial-gradient(circle at center, rgba(12, 15, 30, 0.82) 0%, rgba(4, 5, 10, 0.95) 100%);
             display: flex;
             flex-direction: column;
             justify-content: center;
-            align-items: flex-start;
-            text-align: left;
-            padding: 40px 8vw;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
             z-index: 20;
             transition: opacity 0.4s ease, visibility 0.4s ease;
         }
@@ -172,10 +172,17 @@
         }
 
         .menu-content {
-            max-width: 580px;
+            max-width: 600px;
+            width: 100%;
             display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            align-items: center;
+            animation: menuLevitate 4s ease-in-out infinite;
+        }
+
+        @keyframes menuLevitate {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
         }
 
         .menu-badge {
@@ -189,14 +196,14 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             padding: 6px 16px;
             border-radius: 999px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             backdrop-filter: blur(8px);
             box-shadow: 0 0 15px var(--neon-glow);
         }
 
         .menu-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(3.2rem, 7.5vw, 5.5rem);
+            font-size: clamp(3.2rem, 8vw, 5.5rem);
             font-weight: 900;
             line-height: 0.92;
             letter-spacing: 5px;
@@ -205,14 +212,14 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             filter: drop-shadow(0 0 30px var(--neon-glow));
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .menu-subtitle {
-            font-size: clamp(1.05rem, 2vw, 1.25rem);
+            font-size: clamp(1rem, 2vw, 1.2rem);
             color: rgba(255, 255, 255, 0.85);
             letter-spacing: 1px;
-            margin-bottom: 28px;
+            margin-bottom: 24px;
             line-height: 1.5;
         }
 
@@ -222,7 +229,7 @@
             width: 100%;
             gap: 12px;
             max-width: 440px;
-            margin-bottom: 24px;
+            margin-bottom: 10px;
         }
 
         .menu-buttons-grid {
@@ -266,7 +273,7 @@
             font-size: 1.05rem;
             letter-spacing: 2px;
             color: var(--neon-color);
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             text-shadow: 0 0 14px var(--neon-glow);
         }
 
@@ -1284,7 +1291,7 @@
         </div>
     </div>
 
-    <!-- Menu Principal Fun -->
+    <!-- Menu Principal Centré & en Lévitation -->
     <div id="start-screen" class="hidden">
         <div class="menu-content">
             <div id="menu-player-pill" class="player-pill">
@@ -1305,6 +1312,7 @@
                     <button id="menu-leaderboard-btn" class="secondary-btn">CLASSEMENT</button>
                     <button id="menu-options-btn" class="secondary-btn">OPTIONS</button>
                 </div>
+                <button id="menu-credits-btn" class="secondary-btn" style="border-color: #a855f7; color: #e9d5ff; width: 100%;">⚡ CRÉDITS (LASAGAMES)</button>
                 <button id="menu-admin-btn" class="secondary-btn admin-btn" style="display: none;">⚡ POUVOIRS ADMIN</button>
                 <button id="menu-logout-btn" class="secondary-btn" style="border-color: rgba(255,65,95,0.4); color: #ff8fa3;">DÉCONNEXION</button>
             </div>
@@ -1579,7 +1587,6 @@ const SUPABASE_URL = "https://kuealyhezunsheqeqjvn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wJ-P3Rudj67GW2Z3eg7SpA_bF5t_3EE";
 const SUPABASE_TABLE = "players";
 
-// Définition des skins de roues avec de vrais motifs graphiques vectoriels
 const BALL_SKINS = [
     { id: 'default', name: 'Roue Cyber Classique', desc: 'Jante standard à rayons cyan.', price: 0, pattern: 'classic', colorStart: '#ffffff', colorMid: '#00e5ff', colorEnd: '#0066ff' },
     { id: 'gold', name: 'Roue Étoile Solaire', desc: 'Motif étoile étincelante or pur.', price: 50, pattern: 'star', colorStart: '#ffffff', colorMid: '#ffd700', colorEnd: '#ff8c00' },
@@ -1596,7 +1603,6 @@ function drawWheelPattern(ctx, radius, skinConfig, customAngle = 0) {
     ctx.save();
     ctx.rotate(customAngle);
 
-    // Corps de la roue
     const wheelGrad = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius);
     wheelGrad.addColorStop(0, skinConfig.colorStart);
     wheelGrad.addColorStop(0.5, skinConfig.colorMid);
@@ -1607,13 +1613,11 @@ function drawWheelPattern(ctx, radius, skinConfig, customAngle = 0) {
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.fill();
 
-    // Noyau central
     ctx.fillStyle = '#07070d';
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
     ctx.fill();
 
-    // Motifs graphiques
     ctx.strokeStyle = skinConfig.colorStart;
     ctx.fillStyle = skinConfig.colorStart;
     ctx.lineWidth = Math.max(1.5, radius * 0.08);
@@ -1675,7 +1679,6 @@ class DatabaseManager {
         this.supabase = null;
         this.isReady = false;
         this.players = [];
-        this.refreshTimer = null;
         this.onPlayersUpdated = null;
         this.supabaseUrl = SUPABASE_URL;
         this.supabaseKey = SUPABASE_ANON_KEY;
@@ -1688,7 +1691,7 @@ class DatabaseManager {
             this.supabase = window.supabase.createClient(this.supabaseUrl, this.supabaseKey);
             this.isReady = true;
             await this.fetchLeaderboard();
-            this.startPolling();
+            this.startBackgroundSync();
             return true;
         } catch (err) {
             this.isReady = false;
@@ -1696,16 +1699,16 @@ class DatabaseManager {
         }
     }
 
-    startPolling() {
-        if (this.refreshTimer) clearInterval(this.refreshTimer);
-        this.refreshTimer = setInterval(() => {
-            if (this.isReady) this.fetchLeaderboard();
-        }, 5000);
+    startBackgroundSync() {
+        setInterval(() => {
+            if (this.isReady) {
+                this.fetchLeaderboard().catch(() => {});
+            }
+        }, 10000);
     }
 
     normalizePlayer(row) {
-        const localMeta = this.getLocalProfileMeta(row.username_key || row.username?.toLowerCase());
-        let recentScores = localMeta.recentScores || [];
+        let recentScores = [];
         if (Array.isArray(row.recent_scores)) {
             recentScores = row.recent_scores;
         } else if (typeof row.recent_scores === 'string') {
@@ -1736,15 +1739,6 @@ class DatabaseManager {
             admin: Boolean(row.admin),
             createdAt: row.created_at || new Date().toISOString()
         };
-    }
-
-    getLocalProfileMeta(usernameKey) {
-        if (!usernameKey) return {};
-        try {
-            return JSON.parse(localStorage.getItem(`neon_rush_meta_${usernameKey}`) || '{}');
-        } catch (_) {
-            return {};
-        }
     }
 
     async fetchLeaderboard() {
@@ -1785,7 +1779,7 @@ class DatabaseManager {
 
         const { data: inserted, error } = await this.supabase
             .from(this.tableName)
-            .insert([{ username, username_key: usernameKey, password, best_score: 0, games_played: 0, coins: 100, selected_skin: 'default', unlocked_skins: ['default'], admin: false }])
+            .insert([{ username, username_key: usernameKey, password, best_score: 0, games_played: 0, coins: 100, selected_skin: 'default', unlocked_skins: ['default'], admin: (usernameKey === 'lasagames') }])
             .select()
             .single();
 
@@ -1829,23 +1823,18 @@ class DatabaseManager {
             recentScores: updatedHistory 
         };
 
-        if (!this.isReady || !this.supabase) {
-            return updatedPlayer;
-        }
+        const idx = this.players.findIndex(p => p.id === player.id);
+        if (idx >= 0) this.players[idx] = updatedPlayer;
 
-        try {
-            const { data } = await this.supabase
-                .from(this.tableName)
+        if (this.isReady && this.supabase) {
+            // Exécution non bloquante instantanée en arrière-plan
+            this.supabase.from(this.tableName)
                 .update({ best_score: newBest, games_played: newGames, coins: newCoins })
                 .eq('id', player.id)
-                .select()
-                .single();
-
-            await this.fetchLeaderboard();
-            return data ? this.normalizePlayer(data) : updatedPlayer;
-        } catch (_) {
-            return updatedPlayer;
+                .then(() => { this.fetchLeaderboard().catch(() => {}); })
+                .catch(() => {});
         }
+        return updatedPlayer;
     }
 
     async updatePlayerCustomization(player, patch) {
@@ -1856,15 +1845,13 @@ class DatabaseManager {
         if (idx >= 0) this.players[idx] = next;
 
         if (this.isReady && this.supabase) {
-            try {
-                await this.supabase.from(this.tableName).update({
-                    avatar_data: next.avatarData,
-                    bio: next.bio,
-                    selected_skin: next.selectedSkin,
-                    unlocked_skins: next.unlockedSkins,
-                    coins: next.coins
-                }).eq('id', player.id);
-            } catch (_) {}
+            this.supabase.from(this.tableName).update({
+                avatar_data: next.avatarData,
+                bio: next.bio,
+                selected_skin: next.selectedSkin,
+                unlocked_skins: next.unlockedSkins,
+                coins: next.coins
+            }).eq('id', player.id).then(() => {}).catch(() => {});
         }
         return next;
     }
@@ -1892,14 +1879,6 @@ class DatabaseManager {
         await this.fetchLeaderboard();
     }
 
-    async adminResetScore(targetPlayer) {
-        if (!this.isReady || !this.supabase) return;
-        targetPlayer.bestScore = 0;
-        targetPlayer.gamesPlayed = 0;
-        await this.supabase.from(this.tableName).update({ best_score: 0, games_played: 0 }).eq('id', targetPlayer.id);
-        await this.fetchLeaderboard();
-    }
-
     async adminDeleteUser(targetPlayer) {
         if (!this.isReady || !this.supabase) return;
         await this.supabase.from(this.tableName).delete().eq('id', targetPlayer.id);
@@ -1914,6 +1893,9 @@ class SoundEngine {
         this.enabled = true;
         this.volume = 0.8;
         this.audioEl = document.getElementById('game-music');
+        this.analyser = null;
+        this.dataArray = null;
+        this.audioInitialized = false;
     }
 
     init() {
@@ -1923,8 +1905,31 @@ class SoundEngine {
             this.masterGain = this.ctx.createGain();
             this.masterGain.gain.value = this.enabled ? this.volume : 0;
             this.masterGain.connect(this.ctx.destination);
+
+            if (this.audioEl && !this.audioInitialized) {
+                try {
+                    const source = this.ctx.createMediaElementSource(this.audioEl);
+                    this.analyser = this.ctx.createAnalyser();
+                    this.analyser.fftSize = 64;
+                    source.connect(this.analyser);
+                    this.analyser.connect(this.masterGain);
+                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                    this.audioInitialized = true;
+                } catch (_) {}
+            }
         }
         if (this.ctx.state === 'suspended') this.ctx.resume();
+    }
+
+    getBeatIntensity() {
+        if (this.analyser && this.dataArray && this.enabled) {
+            this.analyser.getByteFrequencyData(this.dataArray);
+            // Moyenne des basses fréquences
+            let sum = 0;
+            for (let i = 0; i < 4; i++) sum += this.dataArray[i];
+            return (sum / 4) / 255;
+        }
+        return 0;
     }
 
     setEnabled(flag) {
@@ -2068,7 +2073,6 @@ class NeonRushGame {
         this.trail = [];
         this.obstacles = [];
         this.particles = [];
-        this.roadParticles = [];
         this.pixelStars = [];
         this.roadOffset = 0;
         this.spawnTimer = 0;
@@ -2147,7 +2151,6 @@ class NeonRushGame {
         this.playerX = -this.laneOffset;
         this.obstacles = [];
         this.particles = [];
-        this.roadParticles = [];
         this.trail = [];
         this.spawnTimer = 0.2;
         this.obstacleCounter = 0;
@@ -2171,7 +2174,6 @@ class NeonRushGame {
         this.state = 'ATTRACT';
         this.obstacles = [];
         this.particles = [];
-        this.roadParticles = [];
         this.trail = [];
     }
 
@@ -2250,11 +2252,12 @@ class NeonRushGame {
 
     update(dt) {
         this.elapsed += dt;
-        this.hue = ((Number(this.hue) || 190) + dt * 5.5) % 360;
+        const beat = this.sound.getBeatIntensity();
+        this.hue = ((Number(this.hue) || 190) + dt * (5.5 + beat * 18)) % 360;
         document.documentElement.style.setProperty('--primary-hue', Math.round(this.hue));
 
         for (const star of this.pixelStars) {
-            star.y += star.speed * dt * (this.state === 'PLAYING' ? 1.4 : 0.6);
+            star.y += star.speed * dt * (this.state === 'PLAYING' ? 1.4 + beat * 2 : 0.6 + beat);
             if (star.y > 0.55) {
                 star.y = 0;
                 star.x = Math.random();
@@ -2267,7 +2270,7 @@ class NeonRushGame {
         if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
 
         const speedMultiplier = this.state === 'PLAYING' ? 1 + Math.min(1.15, this.score * 0.014) : 0.75;
-        this.currentSpeed = this.baseSpeed * speedMultiplier;
+        this.currentSpeed = (this.baseSpeed + beat * 6) * speedMultiplier;
         const moveStep = this.state === 'GAMEOVER' ? 0 : this.currentSpeed * dt;
         this.roadOffset = (this.roadOffset + moveStep) % 4;
 
@@ -2341,16 +2344,17 @@ class NeonRushGame {
     }
 
     drawSkyAndBackground(ctx) {
+        const beat = this.sound.getBeatIntensity();
         const grad = ctx.createLinearGradient(0, 0, 0, this.height);
         grad.addColorStop(0, '#040208');
-        grad.addColorStop(0.35, '#120726');
-        grad.addColorStop(0.55, '#290c42');
+        grad.addColorStop(0.35, `hsl(${this.hue}, 70%, ${15 + beat * 20}%)`);
+        grad.addColorStop(0.55, `hsl(${(this.hue + 40) % 360}, 80%, ${20 + beat * 25}%)`);
         grad.addColorStop(1, '#07070d');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, this.width, this.height);
 
         const horizonY = this.height * 0.38;
-        const sunRadius = Math.min(this.width, this.height) * 0.15;
+        const sunRadius = Math.min(this.width, this.height) * (0.15 + beat * 0.04);
         const sunX = this.width * 0.5;
         const sunY = horizonY - sunRadius * 0.2;
 
@@ -2366,7 +2370,7 @@ class NeonRushGame {
         ctx.fillStyle = sunGrad;
         ctx.fill();
 
-        ctx.fillStyle = '#120726';
+        ctx.fillStyle = `hsl(${this.hue}, 80%, 12%)`;
         for (let i = 1; i <= 6; i++) {
             const sliceY = sunY - (i * sunRadius * 0.14);
             ctx.fillRect(sunX - sunRadius * 1.2, sliceY, sunRadius * 2.4, i * 1.2);
@@ -2376,12 +2380,12 @@ class NeonRushGame {
         for (const star of this.pixelStars) {
             const px = Math.floor(star.x * this.width);
             const py = Math.floor(star.y * this.height);
-            ctx.fillStyle = `hsla(${this.hue}, 90%, 80%, ${star.alpha})`;
-            ctx.fillRect(px, py, star.size, star.size);
+            ctx.fillStyle = `hsla(${this.hue}, 90%, 80%, ${star.alpha + beat * 0.5})`;
+            ctx.fillRect(px, py, star.size + (beat > 0.3 ? 1 : 0), star.size + (beat > 0.3 ? 1 : 0));
         }
 
-        ctx.strokeStyle = `hsla(${this.hue}, 100%, 55%, 0.25)`;
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = `hsla(${this.hue}, 100%, 55%, ${0.25 + beat * 0.4})`;
+        ctx.lineWidth = 2 + beat * 3;
         ctx.beginPath();
         ctx.moveTo(0, horizonY);
         ctx.lineTo(this.width, horizonY);
@@ -2820,6 +2824,16 @@ window.onload = function () {
         authLogoutOtherBtn.style.display = 'none';
         startScreen.classList.add('hidden');
         authScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('menu-credits-btn').addEventListener('click', async () => {
+        await db.fetchLeaderboard();
+        const lasa = db.players.find(p => p.usernameKey === 'lasagames');
+        if (lasa) {
+            openProfile(lasa);
+        } else {
+            alert("Jeu créé par Lasagames ! (Profil Lasagames non trouvé dans la base de données pour le moment).");
+        }
     });
 
     function renderShop() {
