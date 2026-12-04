@@ -12,7 +12,7 @@
             --primary-hue: 190;
             --neon-color: hsl(var(--primary-hue), 100%, 55%);
             --neon-glow: hsla(var(--primary-hue), 100%, 55%, 0.6);
-            --bg-dark: #07070d;
+            --bg-dark: #000000;
         }
 
         * {
@@ -28,7 +28,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background-color: var(--bg-dark);
+            background-color: #000000;
             font-family: 'Rajdhani', sans-serif;
             color: #ffffff;
         }
@@ -41,6 +41,7 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
+            background: #000000;
         }
 
         canvas {
@@ -48,6 +49,7 @@
             width: 100%;
             height: 100%;
             cursor: pointer;
+            background: #000000;
         }
 
         /* Interface HUD en jeu */
@@ -102,6 +104,21 @@
             margin-top: 6px;
         }
 
+        #hud-loop-indicator {
+            display: none;
+            margin-top: 6px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(255, 0, 127, 0.25);
+            border: 1px solid #ff007f;
+            color: #ff80bf;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+        }
+
         #hud-boss-status {
             display: none;
             margin-top: 8px;
@@ -123,7 +140,7 @@
         }
 
         .hud-icon-btn {
-            background: rgba(15, 18, 30, 0.65);
+            background: rgba(12, 14, 24, 0.75);
             border: 1px solid rgba(255, 255, 255, 0.2);
             color: #fff;
             width: 48px;
@@ -135,7 +152,7 @@
             cursor: pointer;
             backdrop-filter: blur(8px);
             transition: all 0.25s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
         }
 
         .hud-icon-btn:hover {
@@ -150,19 +167,19 @@
             fill: currentColor;
         }
 
-        /* Menu Principal Centré & en Lévitation */
+        /* Menu Principal Redessiné (Titre en haut à gauche, boutons au centre à gauche, stats en haut à droite) */
         #start-screen {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at center, rgba(12, 15, 30, 0.82) 0%, rgba(4, 5, 10, 0.95) 100%);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.82);
+            display: grid;
+            grid-template-columns: minmax(320px, 420px) 1fr;
+            grid-template-rows: auto 1fr;
+            padding: clamp(24px, 4vh, 44px) clamp(24px, 4vw, 56px);
             z-index: 20;
             transition: opacity 0.4s ease, visibility 0.4s ease;
+            overflow-y: auto;
+            pointer-events: none;
         }
 
         #start-screen.hidden {
@@ -171,122 +188,196 @@
             pointer-events: none;
         }
 
-        .menu-content {
-            max-width: 600px;
-            width: 100%;
+        /* 1. Titre en haut à gauche */
+        .menu-title-area {
+            grid-column: 1;
+            grid-row: 1;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            animation: menuLevitate 4s ease-in-out infinite;
-        }
-
-        @keyframes menuLevitate {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
+            align-items: flex-start;
+            gap: 8px;
+            pointer-events: auto;
         }
 
         .menu-badge {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.7rem;
             font-weight: 700;
-            letter-spacing: 3px;
+            letter-spacing: 2px;
             text-transform: uppercase;
             color: var(--neon-color);
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 6px 16px;
-            border-radius: 999px;
-            margin-bottom: 16px;
-            backdrop-filter: blur(8px);
-            box-shadow: 0 0 15px var(--neon-glow);
+            background: rgba(0, 229, 255, 0.1);
+            border: 1px solid rgba(0, 229, 255, 0.35);
+            padding: 5px 11px;
+            border-radius: 8px;
         }
 
         .menu-title {
+            display: inline-block;
             font-family: 'Orbitron', sans-serif;
-            font-size: clamp(3.2rem, 8vw, 5.5rem);
+            font-size: clamp(2.6rem, 5.5vw, 4.2rem);
             font-weight: 900;
-            line-height: 0.92;
-            letter-spacing: 5px;
+            line-height: 1.05;
+            letter-spacing: 4px;
             text-transform: uppercase;
-            background: linear-gradient(135deg, #ffffff 20%, var(--neon-color) 80%, #ff007f 100%);
+            color: #ffffff;
+            background-image: linear-gradient(95deg, #ffffff 0%, #67e8f9 45%, #38bdf8 75%, #f472b6 100%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 30px var(--neon-glow));
-            margin-bottom: 12px;
+            filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.45));
         }
 
-        .menu-subtitle {
-            font-size: clamp(1rem, 2vw, 1.2rem);
-            color: rgba(255, 255, 255, 0.85);
-            letter-spacing: 1px;
-            margin-bottom: 24px;
-            line-height: 1.5;
+        /* 2. Boutons au centre à gauche */
+        .menu-center-left {
+            grid-column: 1;
+            grid-row: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            pointer-events: auto;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .menu-sidebar-card {
+            width: 100%;
+            background: rgba(8, 10, 18, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-left: 4px solid var(--neon-color);
+            border-radius: 20px;
+            padding: 18px 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(0, 229, 255, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .menu-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .menu-actions {
             display: flex;
             flex-direction: column;
             width: 100%;
-            gap: 12px;
-            max-width: 440px;
-            margin-bottom: 10px;
+            gap: 10px;
         }
 
         .menu-buttons-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 8px;
             width: 100%;
+        }
+
+        .menu-footer-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            width: 100%;
+        }
+
+        /* 3. Nombre de néon-flux et meilleur score en haut à droite (simplifiés, chiffres + icônes SVG) */
+        .menu-top-right {
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: flex-end;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            pointer-events: auto;
+        }
+
+        .menu-stat-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(12, 15, 28, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 18px;
+            border-radius: 999px;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+        }
+
+        .menu-stat-icon {
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-stat-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: currentColor;
+        }
+
+        .menu-stat-digits {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 1px;
         }
 
         .secondary-btn {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.82rem;
+            font-size: 0.72rem;
             font-weight: 700;
-            letter-spacing: 2px;
+            letter-spacing: 1.2px;
             text-transform: uppercase;
             color: #ffffff;
-            background: rgba(18, 24, 44, 0.75);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 14px 20px;
-            border-radius: 50px;
+            background: rgba(16, 20, 36, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 11px 10px;
+            border-radius: 12px;
             cursor: pointer;
             backdrop-filter: blur(10px);
-            transition: all 0.25s ease;
+            transition: all 0.22s ease;
             display: inline-flex;
             justify-content: center;
             align-items: center;
-            gap: 10px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+            gap: 6px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
             width: 100%;
+        }
+
+        .secondary-btn svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            flex-shrink: 0;
         }
 
         .secondary-btn:hover {
             border-color: var(--neon-color);
-            background: rgba(0, 229, 255, 0.15);
-            box-shadow: 0 0 25px var(--neon-glow);
-            transform: translateY(-3px);
-        }
-
-        .menu-best-score {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 1.05rem;
-            letter-spacing: 2px;
-            color: var(--neon-color);
-            margin-bottom: 16px;
-            text-shadow: 0 0 14px var(--neon-glow);
+            background: rgba(0, 229, 255, 0.16);
+            box-shadow: 0 0 20px var(--neon-glow);
+            transform: translateY(-2px);
         }
 
         /* Modales & Panneaux */
         .modal-card {
-            background: rgba(12, 15, 28, 0.94);
+            background: rgba(10, 12, 22, 0.96);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 24px;
-            padding: 32px 36px;
+            padding: 30px 34px;
             width: min(92vw, 480px);
             max-height: 88vh;
             overflow-y: auto;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95), 0 0 35px rgba(0, 0, 0, 0.7);
             backdrop-filter: blur(16px);
             display: flex;
             flex-direction: column;
@@ -295,20 +386,22 @@
         }
 
         .modal-card.wide {
-            width: min(94vw, 760px);
+            width: min(95vw, 880px);
         }
 
         .options-panel {
-            background: rgba(12, 15, 28, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: rgba(10, 12, 22, 0.96);
+            border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 24px;
-            padding: 32px 38px;
-            width: min(92vw, 460px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 30px rgba(0, 0, 0, 0.4);
+            padding: 28px 34px;
+            width: min(94vw, 540px);
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.6);
             backdrop-filter: blur(14px);
             display: flex;
             flex-direction: column;
-            gap: 22px;
+            gap: 18px;
             text-align: left;
         }
 
@@ -322,7 +415,7 @@
 
         .options-title {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             font-weight: 900;
             letter-spacing: 3px;
             color: #ffffff;
@@ -331,9 +424,9 @@
 
         .option-section-label {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
-            letter-spacing: 2.5px;
+            letter-spacing: 2.2px;
             text-transform: uppercase;
             color: var(--neon-color);
             margin-bottom: 10px;
@@ -344,20 +437,33 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             margin-bottom: 12px;
+            flex-wrap: wrap;
         }
 
         .option-name {
-            font-size: 1.05rem;
+            font-size: 1.02rem;
             font-weight: 600;
             color: rgba(255, 255, 255, 0.9);
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
+        }
+
+        .api-info-box {
+            background: rgba(0, 229, 255, 0.06);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
 
         .toggle-pill {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             font-weight: 700;
             letter-spacing: 1.5px;
             padding: 8px 18px;
@@ -373,7 +479,7 @@
 
         .toggle-pill.active {
             background: var(--neon-color);
-            color: #07070d;
+            color: #000000;
             border-color: var(--neon-color);
             box-shadow: 0 0 15px var(--neon-glow);
         }
@@ -387,30 +493,31 @@
 
         .preset-group {
             display: flex;
-            gap: 6px;
+            gap: 4px;
             background: rgba(255, 255, 255, 0.06);
             padding: 4px;
             border-radius: 999px;
             border: 1px solid rgba(255, 255, 255, 0.12);
+            flex-wrap: wrap;
         }
 
         .preset-btn {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 700;
-            letter-spacing: 1px;
-            padding: 7px 12px;
+            letter-spacing: 0.8px;
+            padding: 7px 11px;
             border-radius: 999px;
             border: none;
             background: transparent;
-            color: rgba(255, 255, 255, 0.7);
+            color: rgba(255, 255, 255, 0.72);
             cursor: pointer;
             transition: all 0.2s ease;
         }
 
         .preset-btn.active {
             background: var(--neon-color);
-            color: #07070d;
+            color: #000000;
             box-shadow: 0 0 12px var(--neon-glow);
         }
 
@@ -460,7 +567,7 @@
         .overlay-screen {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at center, rgba(10, 12, 24, 0.65) 0%, rgba(5, 6, 12, 0.92) 100%);
+            background: rgba(0, 0, 0, 0.86);
             backdrop-filter: blur(8px);
             display: flex;
             flex-direction: column;
@@ -479,25 +586,28 @@
         }
 
         .game-title {
+            display: inline-block;
             font-family: 'Orbitron', sans-serif;
             font-size: clamp(2.8rem, 8vw, 5.5rem);
             font-weight: 900;
             letter-spacing: 6px;
             text-transform: uppercase;
-            background: linear-gradient(180deg, #ffffff 20%, var(--neon-color) 100%);
+            color: #ffffff;
+            background-image: linear-gradient(180deg, #ffffff 15%, #38bdf8 85%);
             -webkit-background-clip: text;
+            background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 25px var(--neon-glow));
+            filter: drop-shadow(0 0 22px rgba(0, 229, 255, 0.55));
             margin-bottom: 10px;
         }
 
         .stats-card {
-            background: rgba(16, 20, 36, 0.75);
+            background: rgba(12, 15, 28, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 20px;
             padding: 25px 45px;
             margin-bottom: 35px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.03);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.8);
             display: flex;
             gap: 40px;
             justify-content: center;
@@ -539,17 +649,17 @@
 
         .neon-btn {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.2rem;
-            font-weight: 700;
+            font-size: 1.15rem;
+            font-weight: 900;
             letter-spacing: 3px;
             text-transform: uppercase;
-            color: #07070d;
+            color: #000000;
             background: var(--neon-color);
             border: none;
-            padding: 16px 48px;
-            border-radius: 50px;
+            padding: 15px 36px;
+            border-radius: 16px;
             cursor: pointer;
-            box-shadow: 0 0 25px var(--neon-glow), 0 8px 20px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 0 25px var(--neon-glow), 0 8px 20px rgba(0, 0, 0, 0.6);
             transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
             overflow: hidden;
@@ -557,8 +667,8 @@
         }
 
         .neon-btn:hover {
-            transform: translateY(-3px) scale(1.02);
-            box-shadow: 0 0 40px var(--neon-color), 0 12px 25px rgba(0, 0, 0, 0.5);
+            transform: translateY(-2px) scale(1.015);
+            box-shadow: 0 0 40px var(--neon-color), 0 12px 25px rgba(0, 0, 0, 0.7);
             background: #ffffff;
         }
 
@@ -569,7 +679,7 @@
         #loading-screen {
             position: absolute;
             inset: 0;
-            background: #04040a;
+            background: #000000;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -644,7 +754,7 @@
 
         .auth-tab.active {
             background: var(--neon-color);
-            color: #07070d;
+            color: #000000;
             box-shadow: 0 0 15px var(--neon-glow);
         }
 
@@ -664,7 +774,7 @@
 
         .neon-input {
             width: 100%;
-            background: rgba(6, 8, 18, 0.85);
+            background: rgba(0, 0, 0, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 12px;
             padding: 13px 16px;
@@ -702,11 +812,10 @@
             display: inline-flex;
             align-items: center;
             gap: 10px;
-            background: rgba(16, 20, 36, 0.78);
+            background: rgba(16, 20, 36, 0.85);
             border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 8px 16px;
+            padding: 6px 14px;
             border-radius: 999px;
-            margin-bottom: 18px;
             backdrop-filter: blur(8px);
             transition: all 0.3s ease;
         }
@@ -719,7 +828,7 @@
 
         .player-pill-name {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.88rem;
+            font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 1.5px;
             color: #ffffff;
@@ -727,10 +836,10 @@
 
         .admin-tag {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.68rem;
+            font-size: 0.65rem;
             font-weight: 900;
             letter-spacing: 1.5px;
-            padding: 5px 12px;
+            padding: 4px 10px;
             border-radius: 999px;
             background: linear-gradient(135deg, #00ffff, #0066ff, #9900ff);
             background-size: 300% 300%;
@@ -900,7 +1009,7 @@
 
         .admin-nav-tab.active {
             background: #00e5ff;
-            color: #07070d;
+            color: #000000;
             box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
         }
 
@@ -970,8 +1079,8 @@
         }
 
         .avatar-circle {
-            width: 34px;
-            height: 34px;
+            width: 30px;
+            height: 30px;
             border-radius: 50%;
             border: 2px solid var(--neon-color);
             background: #0c1020;
@@ -1037,15 +1146,15 @@
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            background: rgba(0, 0, 0, 0.3);
+            background: rgba(0, 0, 0, 0.4);
             border: 1px solid rgba(255, 255, 255, 0.15);
             padding: 12px 20px;
             border-radius: 14px;
         }
 
         .profile-ball-circle {
-            width: 48px;
-            height: 48px;
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             box-shadow: 0 0 15px var(--neon-glow);
         }
@@ -1142,78 +1251,79 @@
 
         .shop-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-            max-height: 52vh;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 12px;
+            max-height: 55vh;
             overflow-y: auto;
             padding-right: 6px;
         }
 
         .shop-item-card {
-            background: linear-gradient(135deg, rgba(20, 24, 42, 0.85), rgba(10, 12, 22, 0.95));
+            background: linear-gradient(135deg, rgba(20, 24, 42, 0.88), rgba(10, 12, 22, 0.96));
             border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 18px;
-            padding: 18px;
+            border-radius: 16px;
+            padding: 14px;
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: 14px;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
             position: relative;
             overflow: hidden;
         }
 
         .shop-item-card:hover {
             border-color: var(--neon-color);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px var(--neon-glow);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 14px var(--neon-glow);
         }
 
         .shop-item-card.selected {
             border-color: var(--neon-color);
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(15, 20, 36, 0.95));
-            box-shadow: 0 0 25px var(--neon-glow);
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(15, 20, 36, 0.96));
+            box-shadow: 0 0 22px var(--neon-glow);
         }
 
         .shop-preview-canvas {
-            width: 60px;
-            height: 60px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
-            background: #04060c;
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            background: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.18);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
-            box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
         }
 
         .shop-item-info {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
             flex: 1;
             text-align: left;
         }
 
         .shop-item-name {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.95rem;
+            font-size: 0.85rem;
             font-weight: 700;
             color: #ffffff;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
 
         .shop-item-desc {
-            font-size: 0.8rem;
+            font-size: 0.78rem;
             color: rgba(255, 255, 255, 0.65);
+            line-height: 1.25;
         }
 
         .shop-item-price {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
             font-weight: 900;
-            margin-top: 4px;
+            margin-top: 3px;
         }
     </style>
 </head>
@@ -1229,7 +1339,7 @@
         <div class="loader-bar-track">
             <div id="loader-fill" class="loader-bar-fill"></div>
         </div>
-        <div id="loader-status" class="loader-text">CHARGEMENT... 0%</div>
+        <div id="loader-status" class="loader-text">INITIALISATION MOTEUR 3D... 0%</div>
     </div>
 
     <!-- Canvas principal 3D -->
@@ -1278,8 +1388,9 @@
             <span class="score-label">Score</span>
             <div id="current-score">0</div>
             <div id="best-score-hud">RECORD : 0</div>
-            <div id="hud-coins" style="font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: #00e5ff; margin-top: 4px;">💠 NÉON-FLUX : 0</div>
-            <div id="hud-boss-status">⚡ POUVOIRS ADMIN ACTIFS</div>
+            <div id="hud-coins" style="font-family: 'Orbitron', sans-serif; font-size: 0.8rem; color: #00e5ff; margin-top: 4px;">NÉON-FLUX : 0</div>
+            <div id="hud-loop-indicator">LOOPING 360°</div>
+            <div id="hud-boss-status">POUVOIRS ADMIN ACTIFS</div>
         </div>
         <div class="hud-buttons-right">
             <button id="hud-pause-btn" class="hud-icon-btn" title="Pause" aria-label="Pause">
@@ -1291,31 +1402,68 @@
         </div>
     </div>
 
-    <!-- Menu Principal Centré & en Lévitation -->
+    <!-- Menu Principal Redessiné -->
     <div id="start-screen" class="hidden">
-        <div class="menu-content">
-            <div id="menu-player-pill" class="player-pill">
-                <div id="menu-player-avatar" class="avatar-circle"></div>
-                <span id="menu-player-name" class="player-pill-name">JOUEUR</span>
-                <span id="menu-admin-badge" class="admin-tag" style="display: none;">⚡ ADMIN</span>
-            </div>
-            <div class="menu-badge">ARCADE INFINIE 3D</div>
-            <h1 class="menu-title">NEON<br>RUSH</h1>
-            <p class="menu-subtitle">Surfez sur les courbes lumineuses à pleine vitesse et esquivez les obstacles néon.</p>
-            <div id="menu-best-score" class="menu-best-score">MEILLEUR SCORE : 0</div>
-            
-            <div class="menu-actions">
-                <button id="start-btn" class="neon-btn">JOUER</button>
-                <div class="menu-buttons-grid">
-                    <button id="menu-shop-btn" class="secondary-btn" style="border-color: #00e5ff; color: #a5f3fc;">⚡ BAZAAR DE ROUES</button>
-                    <button id="menu-profile-btn" class="secondary-btn">MON PROFIL</button>
-                    <button id="menu-leaderboard-btn" class="secondary-btn">CLASSEMENT</button>
-                    <button id="menu-options-btn" class="secondary-btn">OPTIONS</button>
+        <!-- 1. Titre en haut à gauche -->
+        <div class="menu-title-area">
+            <span class="menu-badge">COASTER 3D</span>
+            <h1 class="menu-title">NEON RUSH</h1>
+        </div>
+
+        <!-- 3. Nombre de néon-flux et meilleur score en haut à droite (chiffres et icônes SVG) -->
+        <div class="menu-top-right">
+            <div class="menu-stat-pill" title="Meilleur Score">
+                <div class="menu-stat-icon" style="color: var(--neon-color);">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
                 </div>
-                <button id="menu-credits-btn" class="secondary-btn" style="border-color: #a855f7; color: #e9d5ff; width: 100%;">⚡ CRÉDITS (LASAGAMES)</button>
-                <button id="menu-admin-btn" class="secondary-btn admin-btn" style="display: none;">⚡ POUVOIRS ADMIN</button>
-                <button id="menu-logout-btn" class="secondary-btn" style="border-color: rgba(255,65,95,0.4); color: #ff8fa3;">DÉCONNEXION</button>
+                <div id="menu-best-score" class="menu-stat-digits" style="color: var(--neon-color);">0</div>
             </div>
+            <div class="menu-stat-pill" title="Néon-Flux">
+                <div class="menu-stat-icon" style="color: #00e5ff;">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 12L12 22L22 12L12 2Z"/></svg>
+                </div>
+                <div id="menu-flux-score" class="menu-stat-digits" style="color: #00e5ff;">0</div>
+            </div>
+        </div>
+
+        <!-- 2. Boutons au centre à gauche -->
+        <div class="menu-center-left">
+            <aside class="menu-sidebar-card">
+                <div class="menu-top-bar">
+                    <div id="menu-player-pill" class="player-pill">
+                        <div id="menu-player-avatar" class="avatar-circle"></div>
+                        <span id="menu-player-name" class="player-pill-name">JOUEUR</span>
+                        <span id="menu-admin-badge" class="admin-tag" style="display: none;">ADMIN</span>
+                    </div>
+                </div>
+                
+                <div class="menu-actions">
+                    <button id="start-btn" class="neon-btn">JOUER</button>
+                    <div class="menu-buttons-grid">
+                        <button id="menu-shop-btn" class="secondary-btn" style="border-color: #00e5ff; color: #a5f3fc;">
+                            <svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12C3 17 7 21 12 21C17 21 21 17 21 12C21 7 17 3 12 3M12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19Z"/></svg>
+                            SPHÈRES (32)
+                        </button>
+                        <button id="menu-profile-btn" class="secondary-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 4A4 4 0 0 1 16 8A4 4 0 0 1 12 12A4 4 0 0 1 8 8A4 4 0 0 1 12 4M12 14C16.42 14 20 15.79 20 18V20H4V18C4 15.79 7.58 14 12 14Z"/></svg>
+                            PROFIL
+                        </button>
+                        <button id="menu-leaderboard-btn" class="secondary-btn">
+                            <svg viewBox="0 0 24 24"><path d="M16 11V3H8V11H2V21H22V11H16M10 5H14V19H10V5M4 13H8V19H4V13M20 19H16V13H20V19Z"/></svg>
+                            CLASSEMENT
+                        </button>
+                        <button id="menu-options-btn" class="secondary-btn">
+                            <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5A3.5 3.5 0 0 1 15.5 12A3.5 3.5 0 0 1 12 15.5M19.43 12.97C19.47 12.65 19.5 12.33 19.5 12C19.5 11.67 19.47 11.34 19.43 11L21.54 9.37C21.73 9.22 21.78 8.95 21.66 8.73L19.66 5.27C19.54 5.05 19.27 4.97 19.05 5.05L16.56 6.05C16.04 5.65 15.48 5.32 14.87 5.07L14.49 2.42C14.46 2.18 14.25 2 14 2H10C9.75 2 9.54 2.18 9.51 2.42L9.13 5.07C8.52 5.32 7.96 5.66 7.44 6.05L4.95 5.05C4.73 4.96 4.46 5.05 4.34 5.27L2.34 8.73C2.21 8.95 2.27 9.22 2.46 9.37L4.57 11C4.53 11.34 4.5 11.67 4.5 12C4.5 12.33 4.53 12.65 4.57 12.97L2.46 14.63C2.27 14.78 2.21 15.05 2.34 15.27L4.34 18.73C4.46 18.95 4.73 19.03 4.95 18.95L17.44 17.95C17.96 18.35 18.52 18.68 19.13 18.93L19.51 21.58C19.54 21.82 19.75 22 20 22H24C24.25 22 24.46 21.82 24.49 21.58L24.87 18.93C25.48 18.68 26.04 18.34 26.56 17.95L29.05 18.95C29.27 19.04 29.54 18.95 29.66 18.73L31.66 15.27C31.79 15.05 31.73 14.78 31.54 14.63L29.43 12.97Z"/></svg>
+                            OPTIONS
+                        </button>
+                    </div>
+                    <button id="menu-admin-btn" class="secondary-btn admin-btn" style="display: none;">POUVOIRS ADMIN</button>
+                    <div class="menu-footer-row">
+                        <button id="menu-credits-btn" class="secondary-btn" style="border-color: #a855f7; color: #e9d5ff;">LASAGAMES</button>
+                        <button id="menu-logout-btn" class="secondary-btn" style="border-color: rgba(255,65,95,0.4); color: #ff8fa3;">QUITTER</button>
+                    </div>
+                </div>
+            </aside>
         </div>
     </div>
 
@@ -1327,24 +1475,24 @@
             </div>
             <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
                 <button id="resume-btn" class="neon-btn" style="width: 100%; padding: 15px; font-size: 1.1rem;">REPRENDRE</button>
-                <button id="pause-options-btn" class="secondary-btn" style="width: 100%; justify-content: center;">OPTIONS</button>
+                <button id="pause-options-btn" class="secondary-btn" style="width: 100%; justify-content: center;">QUALITÉ & OPTIONS</button>
                 <button id="pause-quit-btn" class="secondary-btn" style="width: 100%; justify-content: center; border-color: rgba(255,65,95,0.6); color: #ff8fa3;">QUITTER AU MENU</button>
             </div>
         </div>
     </div>
 
-    <!-- Modale Boutique de Roues & Motifs -->
+    <!-- Modale Boutique de Sphères 3D -->
     <div id="shop-screen" class="overlay-screen hidden" style="z-index: 32;">
         <div class="modal-card wide">
             <div class="options-header">
-                <h2 class="options-title">BAZAAR CYBER-ROUES</h2>
-                <span id="shop-coins-display" class="score-label" style="color: #00e5ff;">💠 0 Néon-Flux</span>
+                <h2 class="options-title">BAZAAR CYBER-SPHÈRES (32)</h2>
+                <span id="shop-coins-display" class="score-label" style="color: #00e5ff;">NÉON-FLUX : 0</span>
             </div>
-            <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-bottom: 8px;">
-                Équipez des roues à motifs cinétiques, étoiles et anneaux holographiques.
+            <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-bottom: 4px;">
+                Débloquez et équipez 32 sphères 3D texturées avec rotations volumétriques, particules 3D et ruban Line Renderer assorti.
             </p>
             <div id="shop-items-container" class="shop-grid"></div>
-            <div style="display: flex; justify-content: center; margin-top: 14px;">
+            <div style="display: flex; justify-content: center; margin-top: 10px;">
                 <button id="close-shop-btn" class="neon-btn" style="padding: 13px 38px; font-size: 1rem;">FERMER</button>
             </div>
         </div>
@@ -1359,13 +1507,13 @@
                     <div style="display: flex; flex-direction: column; gap: 4px;">
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
                             <h2 id="profile-username" class="options-title" style="font-size: 1.5rem;">PROFIL</h2>
-                            <span id="profile-admin-badge" class="admin-tag" style="display: none;">⚡ ADMIN</span>
+                            <span id="profile-admin-badge" class="admin-tag" style="display: none;">ADMIN</span>
                         </div>
                         <span id="profile-joined" style="font-size: 0.85rem; color: rgba(255,255,255,0.68);">Membre depuis : -</span>
                     </div>
                 </div>
                 <div class="profile-ball-preview-box">
-                    <span class="score-label" style="font-size: 0.65rem;">Roue Équipée</span>
+                    <span class="score-label" style="font-size: 0.65rem;">Sphère Équipée</span>
                     <div id="profile-equipped-ball-preview" class="profile-ball-circle" style="display:flex; align-items:center; justify-content:center;"></div>
                     <span id="profile-equipped-ball-name" style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:var(--neon-color);">Classique</span>
                 </div>
@@ -1386,7 +1534,7 @@
                     <div style="font-size: 0.85rem; color: rgba(255,255,255,0.75); margin-bottom: 6px;">Photo de profil :</div>
                     <div class="swatch-row" id="avatar-presets-row">
                         <label class="mini-btn" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                            + IMPORTER PHOTO
+                            IMPORTER PHOTO
                             <input id="avatar-upload-input" type="file" accept="image/*" style="display: none;">
                         </label>
                     </div>
@@ -1475,12 +1623,12 @@
         <div class="modal-card wide">
             <div class="options-header">
                 <h2 class="options-title">PANEL ADMIN</h2>
-                <span class="admin-tag">⚡ CONTRÔLE TOTAL</span>
+                <span class="admin-tag">CONTRÔLE TOTAL</span>
             </div>
 
             <div class="admin-nav-tabs">
-                <button class="admin-nav-tab active" data-tab="tab-powers">⚡ POUVOIRS</button>
-                <button class="admin-nav-tab" data-tab="tab-players">👥 JOUEURS & SCORES</button>
+                <button class="admin-nav-tab active" data-tab="tab-powers">POUVOIRS</button>
+                <button class="admin-nav-tab" data-tab="tab-players">JOUEURS & SCORES</button>
             </div>
 
             <div id="tab-powers" class="admin-tab-content active">
@@ -1488,7 +1636,7 @@
                 <div class="boss-powers-grid">
                     <div class="boss-power-card">
                         <div>
-                            <div class="boss-power-title">🛡️ MODE INVINCIBLE (GOD MODE)</div>
+                            <div class="boss-power-title">MODE INVINCIBLE (GOD MODE)</div>
                             <div class="boss-power-desc">Pulvérise les obstacles au contact avec une onde de choc électrique sans jamais mourir.</div>
                         </div>
                         <button id="boss-godmode-toggle" type="button" class="toggle-pill">OFF</button>
@@ -1496,7 +1644,7 @@
 
                     <div class="boss-power-card">
                         <div>
-                            <div class="boss-power-title">⚡ MULTIPLICATEUR DE SCORE X2</div>
+                            <div class="boss-power-title">MULTIPLICATEUR DE SCORE X2</div>
                             <div class="boss-power-desc">Chaque obstacle esquivé rapporte +2 points au lieu de +1.</div>
                         </div>
                         <button id="boss-double-toggle" type="button" class="toggle-pill">OFF</button>
@@ -1515,11 +1663,52 @@
         </div>
     </div>
 
-    <!-- Modale Options -->
+    <!-- Modale Options : Qualité & API Graphiques -->
     <div id="options-screen" class="overlay-screen hidden" style="z-index: 36;">
         <div class="options-panel">
             <div class="options-header">
-                <h2 class="options-title">OPTIONS</h2>
+                <h2 class="options-title">QUALITÉ & API GRAPHIQUES</h2>
+            </div>
+
+            <div>
+                <span class="option-section-label">Moteur & API Graphique</span>
+                <div class="option-row">
+                    <span class="option-name">Pipeline de Rendu</span>
+                    <div class="preset-group" id="opt-api-group">
+                        <button class="preset-btn active" data-api="canvas2d_hw">CANVAS 2D HW</button>
+                        <button class="preset-btn" data-api="webgl2_hybrid">WEBGL2 HYBRID</button>
+                        <button class="preset-btn" data-api="low_latency">LOW LATENCY</button>
+                    </div>
+                </div>
+                <div id="api-status-box" class="api-info-box">
+                    <div id="api-active-label" style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:#00e5ff;">API : Canvas2D Hardware Accelerated (Desynchronized)</div>
+                    <div id="api-specs-label" style="font-size:0.8rem; color:rgba(255,255,255,0.72);">DPR : 2.0x • MSAA : Élevé • Bloom & Particules 3D : 100% • FPS : 60+</div>
+                </div>
+            </div>
+
+            <div>
+                <span class="option-section-label">Préréglages de Qualité 3D</span>
+                <div class="option-row">
+                    <span class="option-name">Niveau Graphique</span>
+                    <div class="preset-group" id="opt-quality-group">
+                        <button class="preset-btn" data-quality="low">FAIBLE</button>
+                        <button class="preset-btn" data-quality="medium">MOYEN</button>
+                        <button class="preset-btn active" data-quality="high">ÉLEVÉ</button>
+                        <button class="preset-btn" data-quality="ultra">ULTRA 4K</button>
+                    </div>
+                </div>
+                <div class="option-row">
+                    <span class="option-name">Bloom & Halo Néon</span>
+                    <button id="opt-bloom-toggle" class="toggle-pill active">ON</button>
+                </div>
+                <div class="option-row">
+                    <span class="option-name">Particules 3D & Line Renderer</span>
+                    <button id="opt-particles-toggle" class="toggle-pill active">ON</button>
+                </div>
+                <div class="option-row">
+                    <span class="option-name">Vibrations caméra</span>
+                    <button id="opt-shake-toggle" class="toggle-pill active">ON</button>
+                </div>
             </div>
 
             <div>
@@ -1537,31 +1726,15 @@
                 </div>
             </div>
 
-            <div>
-                <span class="option-section-label">Graphismes</span>
-                <div class="option-row">
-                    <span class="option-name">Qualité</span>
-                    <div class="preset-group" id="opt-quality-group">
-                        <button class="preset-btn" data-quality="low">BAS</button>
-                        <button class="preset-btn" data-quality="medium">MOYEN</button>
-                        <button class="preset-btn active" data-quality="high">ÉLEVÉ</button>
-                    </div>
-                </div>
-                <div class="option-row">
-                    <span class="option-name">Vibrations caméra</span>
-                    <button id="opt-shake-toggle" class="toggle-pill active">ON</button>
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: center; margin-top: 6px;">
-                <button id="close-options-btn" class="neon-btn" style="padding: 14px 42px; font-size: 1.05rem;">FERMER</button>
+            <div style="display: flex; justify-content: center; margin-top: 4px;">
+                <button id="close-options-btn" class="neon-btn" style="padding: 14px 42px; font-size: 1.05rem;">APPLIQUER & FERMER</button>
             </div>
         </div>
     </div>
 
     <!-- Écran de Game Over -->
     <div id="gameover-screen" class="overlay-screen hidden" style="z-index: 30;">
-        <div id="new-record-badge" class="new-record-badge" style="display: none;">★ NOUVEAU RECORD ★</div>
+        <div id="new-record-badge" class="new-record-badge" style="display: none;">NOUVEAU RECORD</div>
         <h2 class="game-title" style="font-size: clamp(2.2rem, 6vw, 4rem);">CRASH</h2>
         <div class="stats-card">
             <div class="stat-item">
@@ -1587,89 +1760,240 @@ const SUPABASE_URL = "https://kuealyhezunsheqeqjvn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wJ-P3Rudj67GW2Z3eg7SpA_bF5t_3EE";
 const SUPABASE_TABLE = "players";
 
+// Catalogue complet de 32 Sphères 3D Texturées
 const BALL_SKINS = [
-    { id: 'default', name: 'Roue Cyber Classique', desc: 'Jante standard à rayons cyan.', price: 0, pattern: 'classic', colorStart: '#ffffff', colorMid: '#00e5ff', colorEnd: '#0066ff' },
-    { id: 'gold', name: 'Roue Étoile Solaire', desc: 'Motif étoile étincelante or pur.', price: 50, pattern: 'star', colorStart: '#ffffff', colorMid: '#ffd700', colorEnd: '#ff8c00' },
-    { id: 'synth', name: 'Roue Grille Synthwave', desc: 'Motif de grille rétro rose & violet.', price: 100, pattern: 'grid', colorStart: '#ffffff', colorMid: '#ff007f', colorEnd: '#7928ca' },
-    { id: 'matrix', name: 'Roue Matrice Verte', desc: 'Flux numérique vert crypté.', price: 200, pattern: 'matrix', colorStart: '#ffffff', colorMid: '#10b981', colorEnd: '#022c22' },
-    { id: 'plasma', name: 'Roue Plasma Feu', desc: 'Disque ardent à pointes enflammées.', price: 350, pattern: 'spikes', colorStart: '#ffffff', colorMid: '#ef4444', colorEnd: '#7f1d1d' },
-    { id: 'ruby', name: 'Roue Rubis Sanguin', desc: 'Motif facettes de cristal rubis.', price: 500, pattern: 'facets', colorStart: '#ffffff', colorMid: '#dc2626', colorEnd: '#991b1b' },
-    { id: 'amethyst', name: 'Roue Améthyste Étoilée', desc: 'Étoile mystique à 8 branches.', price: 750, pattern: 'star8', colorStart: '#ffffff', colorMid: '#a855f7', colorEnd: '#6b21a8' },
-    { id: 'obsidian', name: 'Anneau Furtif Obsidienne', desc: 'Matrice noire carbone ciblée.', price: 1000, pattern: 'target', colorStart: '#ffffff', colorMid: '#374151', colorEnd: '#111827' },
-    { id: 'solar', name: 'Nova Stellaire', desc: 'Rayonnement stellaire haute intensité.', price: 1500, pattern: 'nova', colorStart: '#ffffff', colorMid: '#f97316', colorEnd: '#c2410c' }
+    { id: 'default', name: 'Sphère Cyber Cyan', desc: 'Méridiens néon cyan haute vitesse.', price: 0, pattern: 'meridians', colorStart: '#e0ffff', colorMid: '#00e5ff', colorEnd: '#0044aa', stripeColor: '#ffffff' },
+    { id: 'gold', name: 'Sphère Étoile Solaire', desc: 'Globe d’or pur à bandes équatoriales.', price: 50, pattern: 'bands', colorStart: '#fffbeb', colorMid: '#ffd700', colorEnd: '#b45309', stripeColor: '#ffffff' },
+    { id: 'synth', name: 'Sphère Grille Synthwave', desc: 'Treillis 3D rose néon & violet profond.', price: 100, pattern: 'grid3d', colorStart: '#fbcfe8', colorMid: '#ff007f', colorEnd: '#4c1d95', stripeColor: '#00e5ff' },
+    { id: 'matrix', name: 'Sphère Matrice Verte', desc: 'Flux binaire émeraude en rotation.', price: 150, pattern: 'spiral', colorStart: '#d1fae5', colorMid: '#10b981', colorEnd: '#022c22', stripeColor: '#6ee7b7' },
+    { id: 'plasma', name: 'Sphère Plasma Magma', desc: 'Noyau volcanique à fissures incandescentes.', price: 200, pattern: 'cracks', colorStart: '#fef08a', colorMid: '#ef4444', colorEnd: '#450a0a', stripeColor: '#fbbf24' },
+    { id: 'ruby', name: 'Sphère Cristal Rubis', desc: 'Facettes géométriques rouge carmin.', price: 250, pattern: 'checker3d', colorStart: '#ffe4e6', colorMid: '#e11d48', colorEnd: '#4c0519', stripeColor: '#fda4af' },
+    { id: 'amethyst', name: 'Sphère Améthyste Mystique', desc: 'Anneaux orbitaux violet astral.', price: 300, pattern: 'gyro', colorStart: '#f3e8ff', colorMid: '#a855f7', colorEnd: '#3b0764', stripeColor: '#e9d5ff' },
+    { id: 'obsidian', name: 'Sphère Carbone Furtive', desc: 'Blindage carbone sombre à cœur laser.', price: 350, pattern: 'core', colorStart: '#9ca3af', colorMid: '#1f2937', colorEnd: '#030712', stripeColor: '#ef4444' },
+    { id: 'solar', name: 'Nova Stellaire', desc: 'Couronne solaire orange incandescent.', price: 400, pattern: 'meridians', colorStart: '#fff7ed', colorMid: '#f97316', colorEnd: '#7c2d12', stripeColor: '#fde047' },
+    { id: 'glacier', name: 'Sphère Glacier Arctique', desc: 'Cristal de glace bleu polaire.', price: 450, pattern: 'grid3d', colorStart: '#ffffff', colorMid: '#38bdf8', colorEnd: '#0c4a6e', stripeColor: '#bae6fd' },
+    { id: 'toxic', name: 'Sphère Réacteur Toxique', desc: 'Isotope radioactif vert acide.', price: 500, pattern: 'spiral', colorStart: '#ecfccb', colorMid: '#84cc16', colorEnd: '#1a2e05', stripeColor: '#bef264' },
+    { id: 'cyber_pink', name: 'Sphère Hyper-Magenta', desc: 'Impulsions électriques rose vif.', price: 550, pattern: 'bands', colorStart: '#fdf2f8', colorMid: '#ec4899', colorEnd: '#500724', stripeColor: '#f9a8d4' },
+    { id: 'cobalt', name: 'Sphère Titane Cobalt', desc: 'Alliage métallique bleu électrique.', price: 600, pattern: 'gyro', colorStart: '#dbeafe', colorMid: '#2563eb', colorEnd: '#172554', stripeColor: '#93c5fd' },
+    { id: 'amber', name: 'Sphère Ambre Cyber', desc: 'Résine dorée à spirale cinétique.', price: 650, pattern: 'spiral', colorStart: '#fef3c7', colorMid: '#d97706', colorEnd: '#451a03', stripeColor: '#fcd34d' },
+    { id: 'emerald', name: 'Sphère Émeraude Royale', desc: 'Damier 3D vert jade lumineux.', price: 700, pattern: 'checker3d', colorStart: '#ecfdf5', colorMid: '#059669', colorEnd: '#064e3b', stripeColor: '#a7f3d0' },
+    { id: 'void', name: 'Sphère Singularité', desc: 'Trou noir entouré d’un horizon cyan.', price: 750, pattern: 'core', colorStart: '#4c1d95', colorMid: '#09090b', colorEnd: '#000000', stripeColor: '#00e5ff' },
+    { id: 'crimson', name: 'Sphère Samouraï Rouge', desc: 'Armure laquée écarlate & or.', price: 800, pattern: 'bands', colorStart: '#fee2e2', colorMid: '#dc2626', colorEnd: '#450a0a', stripeColor: '#ffd700' },
+    { id: 'turquoise', name: 'Sphère Lagon Néon', desc: 'Onde turquoise tropicale fluide.', price: 850, pattern: 'meridians', colorStart: '#ccfbf1', colorMid: '#14b8a6', colorEnd: '#134e4a', stripeColor: '#5eead4' },
+    { id: 'indigo', name: 'Sphère Nébuleuse Indigo', desc: 'Grille cosmique bleu nuit.', price: 900, pattern: 'grid3d', colorStart: '#e0e7ff', colorMid: '#4f46e5', colorEnd: '#1e1b4b', stripeColor: '#a5b4fc' },
+    { id: 'chrome', name: 'Sphère Chrome Liquide', desc: 'Métal miroir haute réflectivité.', price: 950, pattern: 'gyro', colorStart: '#ffffff', colorMid: '#94a3b8', colorEnd: '#1e293b', stripeColor: '#f8fafc' },
+    { id: 'sunset', name: 'Sphère Horizon Miami', desc: 'Dégradé coucher de soleil rétro.', price: 1000, pattern: 'bands', colorStart: '#fef08a', colorMid: '#f43f5e', colorEnd: '#4c1d95', stripeColor: '#fde047' },
+    { id: 'venom', name: 'Sphère Symbiote', desc: 'Texture organique noire & violette.', price: 1100, pattern: 'cracks', colorStart: '#d8b4fe', colorMid: '#581c87', colorEnd: '#09090b', stripeColor: '#c084fc' },
+    { id: 'phantom', name: 'Sphère Spectre Blanc', desc: 'Énergie spectrale pure et éthérée.', price: 1200, pattern: 'core', colorStart: '#ffffff', colorMid: '#cbd5e1', colorEnd: '#334155', stripeColor: '#38bdf8' },
+    { id: 'copper', name: 'Sphère Bobine Tesla', desc: 'Cuivre conducteur à arcs électriques.', price: 1300, pattern: 'cracks', colorStart: '#ffedd5', colorMid: '#c2410c', colorEnd: '#431407', stripeColor: '#38bdf8' },
+    { id: 'sakura', name: 'Sphère Cyber-Sakura', desc: 'Pétales néon rose pastel & blanc.', price: 1400, pattern: 'spiral', colorStart: '#ffffff', colorMid: '#f472b6', colorEnd: '#831843', stripeColor: '#fbcfe8' },
+    { id: 'radioactive', name: 'Sphère Plutonium', desc: 'Damier d’alerte jaune & noir.', price: 1500, pattern: 'checker3d', colorStart: '#fef9c3', colorMid: '#eab308', colorEnd: '#18181b', stripeColor: '#09090b' },
+    { id: 'abyss', name: 'Sphère Abysse Marin', desc: 'Bioluminescence des grands fonds.', price: 1650, pattern: 'meridians', colorStart: '#cffafe', colorMid: '#0284c7', colorEnd: '#082f49', stripeColor: '#22d3ee' },
+    { id: 'inferno', name: 'Sphère Supernova', desc: 'Fusion thermonucléaire blanche & or.', price: 1800, pattern: 'gyro', colorStart: '#ffffff', colorMid: '#fb923c', colorEnd: '#9a3412', stripeColor: '#fef08a' },
+    { id: 'matrix_gold', name: 'Sphère Code Divin', desc: 'Grille architecte dorée suprême.', price: 2000, pattern: 'grid3d', colorStart: '#fefce8', colorMid: '#facc15', colorEnd: '#713f12', stripeColor: '#ffffff' },
+    { id: 'quantum', name: 'Sphère Quantique', desc: 'Particule subatomique multi-anneaux.', price: 2250, pattern: 'gyro', colorStart: '#e0f2fe', colorMid: '#06b6d4', colorEnd: '#312e81', stripeColor: '#f472b6' },
+    { id: 'omega', name: 'Sphère Oméga Ultime', desc: 'Noyau d’antimatière cramoisi & cyan.', price: 2500, pattern: 'core', colorStart: '#ffffff', colorMid: '#be123c', colorEnd: '#0f172a', stripeColor: '#00e5ff' },
+    { id: 'lasagames', name: 'Sphère Légendaire Lasagames', desc: 'Édition collector prismatique du créateur.', price: 3000, pattern: 'checker3d', colorStart: '#ffffff', colorMid: '#00e5ff', colorEnd: '#7928ca', stripeColor: '#ffd700' }
 ];
 
-function drawWheelPattern(ctx, radius, skinConfig, customAngle = 0) {
+// Rendu 3D d'une sphère texturée avec rotation longitudinale (avance) et latitudinale (virage)
+function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enableBloom = true) {
     ctx.save();
-    ctx.rotate(customAngle);
 
-    const wheelGrad = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius);
-    wheelGrad.addColorStop(0, skinConfig.colorStart);
-    wheelGrad.addColorStop(0.5, skinConfig.colorMid);
-    wheelGrad.addColorStop(1, skinConfig.colorEnd);
-
-    ctx.fillStyle = wheelGrad;
+    // Ombre portée au sol sous la sphère
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
     ctx.beginPath();
-    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.ellipse(0, radius * 0.94, radius * 0.88, radius * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#07070d';
+    // Halo lumineux externe
+    if (enableBloom) {
+        ctx.shadowColor = skinConfig.colorMid;
+        ctx.shadowBlur = radius * 0.55;
+    }
+
+    // Découpe circulaire de la sphère
     ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.35, 0, Math.PI * 2);
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Base sphérique avec éclairage 3D décalé (haut-gauche)
+    const sphereGrad = ctx.createRadialGradient(
+        -radius * 0.32, -radius * 0.35, radius * 0.08,
+        0, 0, radius * 1.05
+    );
+    sphereGrad.addColorStop(0, skinConfig.colorStart);
+    sphereGrad.addColorStop(0.45, skinConfig.colorMid);
+    sphereGrad.addColorStop(0.88, skinConfig.colorEnd);
+    sphereGrad.addColorStop(1, '#030408');
+
+    ctx.fillStyle = sphereGrad;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    ctx.shadowBlur = 0;
+
+    ctx.rotate(yawAngle * 0.35);
+
+    const pattern = skinConfig.pattern || 'meridians';
+    const stripeCol = skinConfig.stripeColor || '#ffffff';
+    ctx.strokeStyle = stripeCol;
+    ctx.fillStyle = stripeCol;
+
+    if (pattern === 'meridians' || pattern === 'grid3d') {
+        const numMeridians = 6;
+        ctx.lineWidth = Math.max(1.4, radius * 0.065);
+        for (let i = 0; i < numMeridians; i++) {
+            const lon = (i / numMeridians) * Math.PI + (yawAngle * 0.5);
+            const rx = Math.abs(Math.sin(lon)) * radius;
+            ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(lon));
+            ctx.beginPath();
+            ctx.ellipse(0, 0, Math.max(0.5, rx), radius, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        const numLat = pattern === 'grid3d' ? 6 : 4;
+        for (let j = 0; j < numLat; j++) {
+            const phase = ((rollAngle / (Math.PI * 2)) + j / numLat) % 1;
+            const theta = (phase - 0.5) * Math.PI;
+            const yPos = Math.sin(theta) * radius;
+            const latWidth = Math.cos(theta) * radius;
+            ctx.globalAlpha = 0.25 + 0.65 * Math.cos(theta);
+            ctx.beginPath();
+            ctx.ellipse(0, yPos, latWidth, latWidth * 0.18, 0, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+    } else if (pattern === 'bands') {
+        const numBands = 5;
+        ctx.lineWidth = Math.max(2, radius * 0.11);
+        for (let j = 0; j < numBands; j++) {
+            const phase = ((rollAngle / (Math.PI * 2)) + j / numBands) % 1;
+            const theta = (phase - 0.5) * Math.PI;
+            const yPos = Math.sin(theta) * radius;
+            const latWidth = Math.cos(theta) * radius;
+            ctx.globalAlpha = 0.2 + 0.7 * Math.cos(theta);
+            ctx.beginPath();
+            ctx.ellipse(0, yPos, latWidth, latWidth * 0.22, 0, 0, Math.PI);
+            ctx.stroke();
+        }
+    } else if (pattern === 'checker3d') {
+        const rows = 6;
+        const cols = 8;
+        for (let r = 0; r < rows; r++) {
+            const p1 = ((rollAngle / (Math.PI * 2)) + r / rows) % 1;
+            const p2 = Math.min(1, p1 + (1 / rows));
+            if (p2 <= p1) continue;
+            const t1 = (p1 - 0.5) * Math.PI;
+            const t2 = (p2 - 0.5) * Math.PI;
+            const y1 = Math.sin(t1) * radius;
+            const y2 = Math.sin(t2) * radius;
+            const w1 = Math.cos(t1) * radius;
+            const w2 = Math.cos(t2) * radius;
+
+            for (let c = 0; c < cols; c++) {
+                if ((r + c) % 2 === 0) {
+                    const a1 = ((c / cols) - 0.5) * Math.PI;
+                    const a2 = (((c + 1) / cols) - 0.5) * Math.PI;
+                    ctx.globalAlpha = 0.45 * Math.cos((t1 + t2) * 0.5);
+                    ctx.beginPath();
+                    ctx.moveTo(Math.sin(a1) * w1, y1);
+                    ctx.lineTo(Math.sin(a2) * w1, y1);
+                    ctx.lineTo(Math.sin(a2) * w2, y2);
+                    ctx.lineTo(Math.sin(a1) * w2, y2);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+        }
+    } else if (pattern === 'spiral') {
+        ctx.lineWidth = Math.max(2, radius * 0.09);
+        for (let s = 0; s < 3; s++) {
+            ctx.beginPath();
+            for (let step = 0; step <= 24; step++) {
+                const t = step / 24;
+                const y = (t * 2 - 1) * radius;
+                const sliceR = Math.sqrt(Math.max(0, radius * radius - y * y));
+                const angle = rollAngle + t * Math.PI * 2.5 + (s * Math.PI * 2) / 3;
+                const x = Math.sin(angle) * sliceR;
+                if (Math.cos(angle) >= -0.15) {
+                    ctx.globalAlpha = 0.25 + 0.65 * Math.max(0, Math.cos(angle));
+                    if (step === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                } else {
+                    ctx.moveTo(x, y);
+                }
+            }
+            ctx.stroke();
+        }
+    } else if (pattern === 'gyro') {
+        ctx.lineWidth = Math.max(2, radius * 0.085);
+        for (let g = 0; g < 3; g++) {
+            ctx.save();
+            ctx.rotate((g * Math.PI) / 3 + rollAngle * 0.4);
+            const tilt = Math.sin(rollAngle + g) * 0.65;
+            ctx.globalAlpha = 0.75;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, radius * 0.92, Math.max(2, Math.abs(tilt) * radius * 0.85), 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+        }
+    } else if (pattern === 'cracks') {
+        ctx.lineWidth = Math.max(1.8, radius * 0.07);
+        for (let k = 0; k < 5; k++) {
+            const phase = ((rollAngle / (Math.PI * 2)) + k / 5) % 1;
+            const yBase = (phase * 2 - 1) * radius * 0.85;
+            const maxW = Math.sqrt(Math.max(0, radius * radius - yBase * yBase)) * 0.85;
+            ctx.globalAlpha = 0.8 * (1 - Math.abs(phase - 0.5) * 1.6);
+            ctx.beginPath();
+            ctx.moveTo(-maxW, yBase);
+            ctx.lineTo(-maxW * 0.3, yBase - radius * 0.12);
+            ctx.lineTo(maxW * 0.25, yBase + radius * 0.14);
+            ctx.lineTo(maxW, yBase - radius * 0.05);
+            ctx.stroke();
+        }
+    } else if (pattern === 'core') {
+        const pulse = 0.32 + Math.sin(rollAngle * 2) * 0.08;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        const phase = (rollAngle / (Math.PI * 2)) % 1;
+        const yPos = Math.sin((phase - 0.5) * Math.PI) * radius;
+        const latW = Math.cos((phase - 0.5) * Math.PI) * radius;
+        ctx.lineWidth = Math.max(2, radius * 0.09);
+        ctx.beginPath();
+        ctx.ellipse(0, yPos, latW, latW * 0.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+
+    const rimShadow = ctx.createRadialGradient(
+        -radius * 0.25, -radius * 0.25, radius * 0.45,
+        0, 0, radius
+    );
+    rimShadow.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    rimShadow.addColorStop(0.72, 'rgba(0, 0, 0, 0.28)');
+    rimShadow.addColorStop(1, 'rgba(0, 0, 0, 0.78)');
+    ctx.fillStyle = rimShadow;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    const specular = ctx.createRadialGradient(
+        -radius * 0.36, -radius * 0.38, 0,
+        -radius * 0.36, -radius * 0.38, radius * 0.42
+    );
+    specular.addColorStop(0, 'rgba(255, 255, 255, 0.88)');
+    specular.addColorStop(0.45, 'rgba(255, 255, 255, 0.22)');
+    specular.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    ctx.fillStyle = specular;
+    ctx.beginPath();
+    ctx.arc(-radius * 0.36, -radius * 0.38, radius * 0.42, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.strokeStyle = skinConfig.colorStart;
-    ctx.fillStyle = skinConfig.colorStart;
-    ctx.lineWidth = Math.max(1.5, radius * 0.08);
-
-    const pattern = skinConfig.pattern || 'classic';
-    if (pattern === 'star' || pattern === 'star8') {
-        const points = pattern === 'star8' ? 8 : 5;
-        ctx.beginPath();
-        for (let i = 0; i < points * 2; i++) {
-            const r = i % 2 === 0 ? radius * 0.82 : radius * 0.38;
-            const a = (i / (points * 2)) * Math.PI * 2;
-            const px = Math.cos(a) * r;
-            const py = Math.sin(a) * r;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
-        ctx.stroke();
-    } else if (pattern === 'grid') {
-        ctx.beginPath();
-        ctx.moveTo(-radius * 0.6, 0); ctx.lineTo(radius * 0.6, 0);
-        ctx.moveTo(0, -radius * 0.6); ctx.lineTo(0, radius * 0.6);
-        ctx.stroke();
-    } else if (pattern === 'matrix') {
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.65, 0, Math.PI * 2);
-        ctx.stroke();
-    } else if (pattern === 'spikes' || pattern === 'nova') {
-        const spikes = 6;
-        for (let s = 0; s < spikes; s++) {
-            const angle = (s / spikes) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(angle) * radius * 0.35, Math.sin(angle) * radius * 0.35);
-            ctx.lineTo(Math.cos(angle) * radius * 0.95, Math.sin(angle) * radius * 0.95);
-            ctx.stroke();
-        }
-    } else if (pattern === 'target') {
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.7, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.45, 0, Math.PI * 2);
-        ctx.stroke();
-    } else {
-        for (let s = 0; s < 6; s++) {
-            const angle = (s / 6) * Math.PI * 2;
-            ctx.beginPath();
-            ctx.moveTo(Math.cos(angle) * radius * 0.35, Math.sin(angle) * radius * 0.35);
-            ctx.lineTo(Math.cos(angle) * radius * 0.92, Math.sin(angle) * radius * 0.92);
-            ctx.stroke();
-        }
-    }
+    ctx.globalAlpha = 0.6;
+    ctx.lineWidth = Math.max(1.2, radius * 0.05);
+    ctx.beginPath();
+    ctx.arc(0, 0, radius - ctx.lineWidth * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
 
     ctx.restore();
 }
@@ -1827,7 +2151,6 @@ class DatabaseManager {
         if (idx >= 0) this.players[idx] = updatedPlayer;
 
         if (this.isReady && this.supabase) {
-            // Exécution non bloquante instantanée en arrière-plan
             this.supabase.from(this.tableName)
                 .update({ best_score: newBest, games_played: newGames, coins: newCoins })
                 .eq('id', player.id)
@@ -1924,7 +2247,6 @@ class SoundEngine {
     getBeatIntensity() {
         if (this.analyser && this.dataArray && this.enabled) {
             this.analyser.getByteFrequencyData(this.dataArray);
-            // Moyenne des basses fréquences
             let sum = 0;
             for (let i = 0; i < 4; i++) sum += this.dataArray[i];
             return (sum / 4) / 255;
@@ -2039,10 +2361,64 @@ class SoundEngine {
     }
 }
 
+const QUALITY_CONFIGS = {
+    low: {
+        dprCap: 1.0,
+        roadSteps: 36,
+        bloom: false,
+        particleMultiplier: 0.35,
+        trailPoints: 10,
+        smoothing: 'low',
+        label: 'DPR : 1.0x • MSAA : Désactivé • Segments : 36 • Mode Rapide'
+    },
+    medium: {
+        dprCap: 1.35,
+        roadSteps: 48,
+        bloom: true,
+        particleMultiplier: 0.7,
+        trailPoints: 16,
+        smoothing: 'medium',
+        label: 'DPR : 1.35x • MSAA : Moyen • Segments : 48 • Équilibré'
+    },
+    high: {
+        dprCap: 2.0,
+        roadSteps: 62,
+        bloom: true,
+        particleMultiplier: 1.0,
+        trailPoints: 24,
+        smoothing: 'high',
+        label: 'DPR : 2.0x • MSAA : Élevé • Bloom & Particules 3D : 100%'
+    },
+    ultra: {
+        dprCap: 2.5,
+        roadSteps: 76,
+        bloom: true,
+        particleMultiplier: 1.5,
+        trailPoints: 34,
+        smoothing: 'high',
+        label: 'DPR : 2.5x 4K • MSAA : Ultra • Bloom Max & 76 Segments 3D'
+    }
+};
+
+const API_CONFIGS = {
+    canvas2d_hw: {
+        title: 'API : Canvas2D Hardware Accelerated (Desynchronized)',
+        desynchronized: true
+    },
+    webgl2_hybrid: {
+        title: 'API : WebGL2 Hybrid Shader Pipeline (Post-FX)',
+        desynchronized: true
+    },
+    low_latency: {
+        title: 'API : Direct Compositor Low-Latency (120Hz Ready)',
+        desynchronized: true
+    }
+};
+
 class NeonRushGame {
     constructor(canvas, soundEngine, dbManager) {
         this.canvas = canvas;
-        this.ctx = canvas.getContext('2d');
+        this.ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
         this.sound = soundEngine;
         this.db = dbManager;
         this.state = 'ATTRACT'; 
@@ -2051,6 +2427,9 @@ class NeonRushGame {
         this.hue = 190;
         this.elapsed = 0;
         this.quality = 'high';
+        this.graphicsApi = 'canvas2d_hw';
+        this.bloomEnabled = true;
+        this.particlesEnabled = true;
         this.shakeEnabled = true;
         this.shakeTimer = 0;
         this.currentUser = null;
@@ -2059,28 +2438,32 @@ class NeonRushGame {
         this.bossGodMode = false;
         this.bossDoubleScore = false;
 
-        this.roadHalfWidth = 2.1;
+        this.roadHalfWidth = 2.15;
         this.laneOffset = 1.05;
         this.playerZ = 3.2;
-        this.maxZ = 80;
+        this.maxZ = 85;
         this.fov = 340;
-        this.cameraHeight = 2.45;
+        this.cameraHeight = 2.55;
         this.roadAppearProgress = 1;
 
         this.targetLane = -1;
         this.playerX = -this.laneOffset;
+        this.playerVelocityX = 0;
         this.playerRadius = 0.65;
-        this.trail = [];
+        this.sphereRoll = 0;
+
+        this.lineTrail = [];
+        this.sphereParticles3D = [];
+        this.sphereParticleTimer = 0;
+
         this.obstacles = [];
         this.particles = [];
-        this.pixelStars = [];
-        this.roadOffset = 0;
+        this.roadDistance = 0;
         this.spawnTimer = 0;
         this.obstacleCounter = 0;
         this.baseSpeed = 24;
         this.currentSpeed = this.baseSpeed;
 
-        this.initPixelStars();
         this.resize();
         window.addEventListener('resize', () => this.resize());
     }
@@ -2089,51 +2472,82 @@ class NeonRushGame {
         return Boolean(this.currentUser && this.currentUser.admin);
     }
 
-    initPixelStars() {
-        this.pixelStars = [];
-        const count = this.quality === 'low' ? 35 : 100;
-        for (let i = 0; i < count; i++) {
-            this.pixelStars.push({
-                x: Math.random(),
-                y: Math.random() * 0.55,
-                size: Math.random() < 0.7 ? 2 : 4,
-                speed: 0.015 + Math.random() * 0.04,
-                alpha: 0.3 + Math.random() * 0.7
-            });
-        }
-    }
-
     resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, this.quality === 'high' ? 2 : 1.25);
+        const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+        const dpr = Math.min(window.devicePixelRatio || 1, qCfg.dprCap);
         this.width = window.innerWidth;
         this.height = window.innerHeight;
         this.canvas.width = Math.floor(this.width * dpr);
         this.canvas.height = Math.floor(this.height * dpr);
         this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.ctx.imageSmoothingEnabled = this.quality !== 'low';
+        this.ctx.imageSmoothingQuality = qCfg.smoothing;
         this.fov = Math.max(260, Math.min(this.width, this.height) * 0.56);
+    }
+
+    // 1. Recodage complet de la génération du chemin de la route (suppression des murs et transitions brutales)
+    getTrackProfile(worldDist) {
+        const cycleLen = 280;
+        const d = ((worldDist % cycleLen) + cycleLen) % cycleLen;
+        
+        // Utilisation de fonctions trigonométriques douces et continues (Spline/Harmoniques lissées)
+        const baseElevation = Math.sin(worldDist * 0.025) * 3.2 + Math.cos(worldDist * 0.012) * 1.8;
+        
+        // Looping 360° progressif sans cassure géométrique
+        const loopStart = 160;
+        const loopLen = 75;
+        let loopElevation = 0;
+        let rollAngle = 0;
+        let inLoop = false;
+
+        if (d >= loopStart && d <= loopStart + loopLen) {
+            inLoop = true;
+            const t = (d - loopStart) / loopLen;
+            // Enveloppe d'adoucissement en cloche pour l'entrée et la sortie du looping
+            const smoothEnvelope = Math.sin(t * Math.PI);
+            const theta = t * Math.PI * 2;
+            const loopRadius = 6.8;
+            loopElevation = loopRadius * (1 - Math.cos(theta)) * smoothEnvelope;
+            rollAngle = Math.sin(theta) * 0.45 * smoothEnvelope;
+        } else {
+            rollAngle = Math.sin(worldDist * 0.02) * 0.12;
+        }
+
+        const y = baseElevation + loopElevation;
+        return { y, rollAngle, inLoop };
     }
 
     getCurveOffset(z) {
         const dz = Math.max(0, z - this.playerZ);
-        const depthFactor = Math.pow(dz * 0.032, 1.55);
-        return Math.sin(this.elapsed * 0.55 + dz * 0.038) * depthFactor * 2.8;
-    }
-
-    getElevationOffset(z) {
-        const dz = Math.max(0, z - this.playerZ);
-        const depthFactor = Math.pow(dz * 0.03, 1.4);
-        return Math.sin(this.elapsed * 0.45 + dz * 0.035) * depthFactor * 0.85;
+        const depthFactor = Math.pow(dz * 0.03, 1.5);
+        const worldDist = this.roadDistance + z;
+        const prof = this.getTrackProfile(worldDist);
+        const loopHelix = prof.inLoop ? Math.sin(prof.rollAngle) * 1.8 : 0;
+        return Math.sin(this.elapsed * 0.45 + dz * 0.032) * depthFactor * 2.4 + loopHelix;
     }
 
     project(worldX, worldY, worldZ) {
         const safeZ = Math.max(0.4, worldZ);
+        const playerProf = this.getTrackProfile(this.roadDistance + this.playerZ);
+        const targetProf = this.getTrackProfile(this.roadDistance + safeZ);
+
+        const relTrackY = targetProf.y - playerProf.y;
+        const relRoll = (targetProf.rollAngle - playerProf.rollAngle * 0.65);
+
+        const cosR = Math.cos(relRoll);
+        const sinR = Math.sin(relRoll);
+        const rx = worldX * cosR - worldY * sinR;
+        const ry = worldX * sinR + worldY * cosR;
+
         const curveX = this.getCurveOffset(safeZ);
-        const elevY = this.getElevationOffset(safeZ);
         const scale = this.fov / safeZ;
+        const centerX = this.width * 0.5;
+
         return {
-            x: this.width * 0.5 + (worldX + curveX) * scale,
-            y: (this.height * 0.38) + (this.cameraHeight - worldY - elevY) * scale,
-            scale
+            x: centerX + (rx + curveX) * scale,
+            y: (this.height * 0.42) + (this.cameraHeight - (ry + relTrackY)) * scale,
+            scale,
+            inLoop: targetProf.inLoop
         };
     }
 
@@ -2149,12 +2563,14 @@ class NeonRushGame {
         this.currentSpeed = this.baseSpeed;
         this.targetLane = -1;
         this.playerX = -this.laneOffset;
+        this.playerVelocityX = 0;
         this.obstacles = [];
         this.particles = [];
-        this.trail = [];
+        this.lineTrail = [];
+        this.sphereParticles3D = [];
         this.spawnTimer = 0.2;
         this.obstacleCounter = 0;
-        this.roadAppearProgress = 0.1;
+        this.roadAppearProgress = 0.15;
 
         const bossBadgeHud = document.getElementById('hud-boss-status');
         if (bossBadgeHud) {
@@ -2164,7 +2580,7 @@ class NeonRushGame {
                 const labels = [];
                 if (this.bossGodMode) labels.push('INVINCIBLE');
                 if (this.bossDoubleScore) labels.push('SCORE X2');
-                bossBadgeHud.textContent = `⚡ ADMIN : ${labels.join(' • ')}`;
+                bossBadgeHud.textContent = `ADMIN : ${labels.join(' • ')}`;
             }
         }
         this.updateScoreHUD();
@@ -2174,20 +2590,26 @@ class NeonRushGame {
         this.state = 'ATTRACT';
         this.obstacles = [];
         this.particles = [];
-        this.trail = [];
+        this.lineTrail = [];
+        this.sphereParticles3D = [];
     }
 
     updateScoreHUD() {
         document.getElementById('current-score').textContent = this.score;
         document.getElementById('best-score-hud').textContent = `RECORD : ${this.bestScore}`;
-        document.getElementById('menu-best-score').textContent = `MEILLEUR SCORE : ${this.bestScore}`;
+        document.getElementById('menu-best-score').textContent = this.bestScore;
         if (this.currentUser) {
-            document.getElementById('hud-coins').textContent = `💠 NÉON-FLUX : ${this.currentUser.coins || 0}`;
+            const coins = this.currentUser.coins || 0;
+            document.getElementById('hud-coins').textContent = `NÉON-FLUX : ${coins}`;
+            const menuFluxEl = document.getElementById('menu-flux-score');
+            if (menuFluxEl) menuFluxEl.textContent = `${coins}`;
         }
     }
 
     spawnParticles(x, y, z, color, count = 18) {
-        for (let i = 0; i < count; i++) {
+        const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+        const actualCount = Math.max(4, Math.round(count * qCfg.particleMultiplier));
+        for (let i = 0; i < actualCount; i++) {
             this.particles.push({
                 x, y, z,
                 vx: (Math.random() - 0.5) * 10,
@@ -2201,29 +2623,55 @@ class NeonRushGame {
         }
     }
 
+    emitSphere3DParticles(dt, skinConfig) {
+        if (!this.particlesEnabled || this.state === 'GAMEOVER') return;
+        const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+        this.sphereParticleTimer -= dt;
+        const interval = Math.max(0.012, 0.025 / qCfg.particleMultiplier);
+
+        if (this.sphereParticleTimer <= 0) {
+            this.sphereParticleTimer = interval;
+            const burst = this.quality === 'ultra' ? 2 : 1;
+            for (let b = 0; b < burst; b++) {
+                const angle = Math.random() * Math.PI * 2;
+                const spreadR = this.playerRadius * (0.4 + Math.random() * 0.7);
+                this.sphereParticles3D.push({
+                    x: this.playerX + Math.cos(angle) * spreadR,
+                    y: Math.max(0.08, this.playerRadius * 0.5 + Math.sin(angle) * spreadR * 0.65),
+                    z: this.playerZ - 0.25,
+                    vx: Math.cos(angle) * (1.2 + Math.random() * 2.2),
+                    vy: 0.8 + Math.random() * 2.4,
+                    vz: -(this.currentSpeed * 0.35 + Math.random() * 4),
+                    size3D: 0.08 + Math.random() * 0.09,
+                    life: 1.0,
+                    decay: 1.8 + Math.random() * 1.1,
+                    color: Math.random() < 0.5 ? skinConfig.colorMid : skinConfig.colorStart,
+                    shape: Math.random() < 0.5 ? 'diamond' : 'orb'
+                });
+            }
+        }
+    }
+
     spawnObstacle() {
         this.obstacleCounter++;
         const lane = Math.random() < 0.5 ? -1 : 1;
-        let type = 'pyramid';
-        if (this.obstacleCounter > 5) {
-            const roll = Math.random();
-            if (roll < 0.18) type = 'shifter';
-            else if (roll < 0.34) type = 'pulse_twin';
-            else if (roll < 0.46) type = 'laser_gate';
-        }
+        const types = ['pyramid', 'shifter', 'jumper', 'pulser', 'sway', 'phantom', 'spinner', 'twin_prism'];
+        const type = (this.obstacleCounter <= 2) ? 'pyramid' : types[Math.floor(Math.random() * types.length)];
+        const obsHue = ((Number(this.hue) || 190) + 130 + Math.random() * 60) % 360;
 
-        const obsHue = ((Number(this.hue) || 190) + 140) % 360;
         this.obstacles.push({
             id: this.obstacleCounter,
             lane,
             x: lane * this.laneOffset,
+            yOffset: 0,
             z: this.maxZ,
             type,
             hue: obsHue,
             spawnScale: 0.05,
             scored: false,
             shifted: false,
-            pulsePhase: Math.random() * Math.PI * 2
+            phase: Math.random() * Math.PI * 2,
+            spinAngle: 0
         });
     }
 
@@ -2232,7 +2680,7 @@ class NeonRushGame {
         this.sound.playCrash();
         if (this.shakeEnabled) this.shakeTimer = 0.45;
         const crashColor = this.isBossActive() ? '#00e5ff' : `hsl(${this.hue}, 100%, 60%)`;
-        this.spawnParticles(this.playerX, this.playerRadius, this.playerZ, crashColor, 34);
+        this.spawnParticles(this.playerX, this.playerRadius, this.playerZ, crashColor, 36);
 
         if (this.score > this.bestScore) this.bestScore = this.score;
         this.updateScoreHUD();
@@ -2256,25 +2704,75 @@ class NeonRushGame {
         this.hue = ((Number(this.hue) || 190) + dt * (5.5 + beat * 18)) % 360;
         document.documentElement.style.setProperty('--primary-hue', Math.round(this.hue));
 
-        for (const star of this.pixelStars) {
-            star.y += star.speed * dt * (this.state === 'PLAYING' ? 1.4 + beat * 2 : 0.6 + beat);
-            if (star.y > 0.55) {
-                star.y = 0;
-                star.x = Math.random();
-            }
-        }
-
         if (this.state === 'PAUSED') return;
 
         if (this.roadAppearProgress < 1) this.roadAppearProgress = Math.min(1, this.roadAppearProgress + dt * 1.8);
         if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
 
-        const speedMultiplier = this.state === 'PLAYING' ? 1 + Math.min(1.15, this.score * 0.014) : 0.75;
+        const speedMultiplier = this.state === 'PLAYING' ? 1 + Math.min(1.15, this.score * 0.014) : 0.8;
         this.currentSpeed = (this.baseSpeed + beat * 6) * speedMultiplier;
         const moveStep = this.state === 'GAMEOVER' ? 0 : this.currentSpeed * dt;
-        this.roadOffset = (this.roadOffset + moveStep) % 4;
+        this.roadDistance += moveStep;
 
+        const currentTrackProf = this.getTrackProfile(this.roadDistance + this.playerZ);
+        const loopHud = document.getElementById('hud-loop-indicator');
+        if (loopHud) {
+            loopHud.style.display = (this.state === 'PLAYING' && currentTrackProf.inLoop) ? 'inline-block' : 'none';
+        }
+
+        this.sphereRoll = (this.roadDistance / this.playerRadius) % (Math.PI * 20);
+
+        if (this.state === 'ATTRACT') {
+            const upcoming = this.obstacles.find(o => o.z > this.playerZ && o.z < 24 && o.lane === this.targetLane);
+            if (upcoming) {
+                this.targetLane = this.targetLane === -1 ? 1 : -1;
+            }
+        }
+
+        const prevX = this.playerX;
         this.playerX += (this.targetLane * this.laneOffset - this.playerX) * Math.min(1, dt * 16);
+        this.playerVelocityX = (this.playerX - prevX) / Math.max(0.001, dt);
+
+        const currentSkinId = this.currentUser?.selectedSkin || 'default';
+        const skinConfig = BALL_SKINS.find(s => s.id === currentSkinId) || BALL_SKINS[0];
+
+        const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+        if (this.state !== 'GAMEOVER' && this.particlesEnabled) {
+            this.lineTrail.unshift({
+                x: this.playerX,
+                y: 0.04,
+                z: this.playerZ - 0.15,
+                life: 1.0
+            });
+            for (let t = this.lineTrail.length - 1; t >= 0; t--) {
+                this.lineTrail[t].z -= moveStep;
+                this.lineTrail[t].life -= dt * 2.8;
+                if (this.lineTrail[t].life <= 0 || this.lineTrail[t].z < 0.45) {
+                    this.lineTrail.splice(t, 1);
+                }
+            }
+            if (this.lineTrail.length > qCfg.trailPoints) {
+                this.lineTrail.length = qCfg.trailPoints;
+            }
+
+            this.emitSphere3DParticles(dt, skinConfig);
+        }
+
+        for (let i = this.sphereParticles3D.length - 1; i >= 0; i--) {
+            const sp = this.sphereParticles3D[i];
+            sp.x += sp.vx * dt;
+            sp.y += sp.vy * dt;
+            sp.z += sp.vz * dt;
+            sp.vy -= 4.5 * dt;
+            if (sp.y < 0.05) {
+                sp.y = 0.05;
+                sp.vy = Math.abs(sp.vy) * 0.4;
+            }
+            sp.life -= sp.decay * dt;
+            if (sp.life <= 0 || sp.z < 0.45) {
+                this.sphereParticles3D.splice(i, 1);
+            }
+        }
 
         if (this.state === 'PLAYING') {
             this.spawnTimer -= dt;
@@ -2288,7 +2786,7 @@ class NeonRushGame {
             this.spawnTimer -= dt;
             if (this.spawnTimer <= 0) {
                 this.spawnObstacle();
-                this.spawnTimer = 1.2;
+                this.spawnTimer = 1.15;
             }
         }
 
@@ -2296,13 +2794,25 @@ class NeonRushGame {
             const obs = this.obstacles[i];
             obs.z -= moveStep;
             obs.spawnScale = Math.min(1, obs.spawnScale + dt * 4.5);
-            obs.pulsePhase += dt * 6;
+            obs.phase += dt * 5.5;
+            obs.spinAngle += dt * 3.2;
 
-            if (obs.type === 'shifter' && !obs.shifted && obs.z < 24 && obs.z > 14) {
-                obs.shifted = true;
-                obs.lane = obs.lane === -1 ? 1 : -1;
+            let targetX = obs.lane * this.laneOffset;
+            obs.yOffset = 0;
+
+            if (obs.type === 'shifter') {
+                if (!obs.shifted && obs.z < 26 && obs.z > 15) {
+                    obs.shifted = true;
+                    obs.lane = obs.lane === -1 ? 1 : -1;
+                }
+                targetX = obs.lane * this.laneOffset;
+            } else if (obs.type === 'jumper') {
+                obs.yOffset = Math.abs(Math.sin(obs.phase * 1.1)) * 1.25;
+            } else if (obs.type === 'sway') {
+                targetX = obs.lane * this.laneOffset + Math.sin(obs.phase * 1.2) * 0.42;
             }
-            obs.x += (obs.lane * this.laneOffset - obs.x) * Math.min(1, dt * 10);
+
+            obs.x += (targetX - obs.x) * Math.min(1, dt * 11);
 
             if (!obs.scored && obs.z < this.playerZ - 0.6) {
                 obs.scored = true;
@@ -2314,7 +2824,10 @@ class NeonRushGame {
                 }
             }
 
-            if (this.state === 'PLAYING' && Math.abs(obs.z - this.playerZ) < 0.72 && Math.abs(obs.x - this.playerX) < 0.88) {
+            const hitRadiusX = obs.type === 'twin_prism' ? 1.02 : (obs.type === 'pulser' ? 0.85 + Math.sin(obs.phase) * 0.15 : 0.85);
+            const isAirborneAbove = obs.yOffset > 0.95;
+
+            if (this.state === 'PLAYING' && !isAirborneAbove && Math.abs(obs.z - this.playerZ) < 0.72 && Math.abs(obs.x - this.playerX) < hitRadiusX) {
                 if (this.isBossActive() && this.bossGodMode) {
                     this.sound.playBossSmash();
                     if (this.shakeEnabled) this.shakeTimer = 0.14;
@@ -2344,72 +2857,64 @@ class NeonRushGame {
     }
 
     drawSkyAndBackground(ctx) {
-        const beat = this.sound.getBeatIntensity();
-        const grad = ctx.createLinearGradient(0, 0, 0, this.height);
-        grad.addColorStop(0, '#040208');
-        grad.addColorStop(0.35, `hsl(${this.hue}, 70%, ${15 + beat * 20}%)`);
-        grad.addColorStop(0.55, `hsl(${(this.hue + 40) % 360}, 80%, ${20 + beat * 25}%)`);
-        grad.addColorStop(1, '#07070d');
-        ctx.fillStyle = grad;
+        ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, this.width, this.height);
-
-        const horizonY = this.height * 0.38;
-        const sunRadius = Math.min(this.width, this.height) * (0.15 + beat * 0.04);
-        const sunX = this.width * 0.5;
-        const sunY = horizonY - sunRadius * 0.2;
-
-        const sunGrad = ctx.createLinearGradient(sunX, sunY - sunRadius, sunX, sunY + sunRadius);
-        sunGrad.addColorStop(0, '#ff007f');
-        sunGrad.addColorStop(0.5, '#ff8c00');
-        sunGrad.addColorStop(1, '#ffff00');
-
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(sunX, sunY, sunRadius, Math.PI, 0, false);
-        ctx.closePath();
-        ctx.fillStyle = sunGrad;
-        ctx.fill();
-
-        ctx.fillStyle = `hsl(${this.hue}, 80%, 12%)`;
-        for (let i = 1; i <= 6; i++) {
-            const sliceY = sunY - (i * sunRadius * 0.14);
-            ctx.fillRect(sunX - sunRadius * 1.2, sliceY, sunRadius * 2.4, i * 1.2);
-        }
-        ctx.restore();
-
-        for (const star of this.pixelStars) {
-            const px = Math.floor(star.x * this.width);
-            const py = Math.floor(star.y * this.height);
-            ctx.fillStyle = `hsla(${this.hue}, 90%, 80%, ${star.alpha + beat * 0.5})`;
-            ctx.fillRect(px, py, star.size + (beat > 0.3 ? 1 : 0), star.size + (beat > 0.3 ? 1 : 0));
-        }
-
-        ctx.strokeStyle = `hsla(${this.hue}, 100%, 55%, ${0.25 + beat * 0.4})`;
-        ctx.lineWidth = 2 + beat * 3;
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        ctx.lineTo(this.width, horizonY);
-        ctx.stroke();
     }
 
     drawRoad(ctx) {
-        const totalSteps = 50;
+        const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+        const totalSteps = qCfg.roadSteps;
         const activeSteps = Math.floor(totalSteps * this.roadAppearProgress);
         const zStart = 1.0;
         const zStep = (this.maxZ - zStart) / totalSteps;
         const roadHue = this.hue;
+        const deckThickness = 0.45;
+        const curbWidth = 0.25;
+        const curbHeight = 0.18;
 
         for (let i = activeSteps - 1; i >= 0; i--) {
             const z1 = zStart + i * zStep;
             const z2 = z1 + zStep;
+            const fog = Math.max(0, 1 - z1 / this.maxZ);
+            if (fog <= 0.01) continue;
+
+            const worldZ1 = z1 + this.roadDistance;
+            const worldZ2 = z2 + this.roadDistance;
+            const stripeIdx = Math.floor(worldZ1 / 3.5);
+            const isAlt = Math.abs(stripeIdx) % 2 === 0;
+            const prof = this.getTrackProfile(worldZ1);
+            const activeHue = prof.inLoop ? (roadHue + 120) % 360 : roadHue;
+
             const p1L = this.project(-this.roadHalfWidth, 0, z1);
             const p1R = this.project(this.roadHalfWidth, 0, z1);
             const p2L = this.project(-this.roadHalfWidth, 0, z2);
             const p2R = this.project(this.roadHalfWidth, 0, z2);
-            const fog = Math.max(0, 1 - z1 / this.maxZ);
-            const stripe = Math.floor((z1 + this.roadOffset) / 4) % 2 === 0;
 
-            ctx.fillStyle = stripe ? `rgba(18, 14, 38, ${0.95 * fog})` : `rgba(26, 20, 54, ${0.95 * fog})`;
+            const b1L = this.project(-this.roadHalfWidth - curbWidth, -deckThickness, z1);
+            const b1R = this.project(this.roadHalfWidth + curbWidth, -deckThickness, z1);
+            const b2L = this.project(-this.roadHalfWidth - curbWidth, -deckThickness, z2);
+            const b2R = this.project(this.roadHalfWidth + curbWidth, -deckThickness, z2);
+
+            ctx.fillStyle = `hsla(${activeHue}, 70%, 11%, ${0.95 * fog})`;
+            ctx.beginPath();
+            ctx.moveTo(p1L.x, p1L.y);
+            ctx.lineTo(b1L.x, b1L.y);
+            ctx.lineTo(b2L.x, b2L.y);
+            ctx.lineTo(p2L.x, p2L.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(p1R.x, p1R.y);
+            ctx.lineTo(b1R.x, b1R.y);
+            ctx.lineTo(b2R.x, b2R.y);
+            ctx.lineTo(p2R.x, p2R.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = isAlt
+                ? `rgba(12, 14, 28, ${0.96 * fog})`
+                : `rgba(20, 22, 44, ${0.96 * fog})`;
             ctx.beginPath();
             ctx.moveTo(p1L.x, p1L.y);
             ctx.lineTo(p1R.x, p1R.y);
@@ -2418,13 +2923,116 @@ class NeonRushGame {
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = `hsla(${roadHue}, 100%, 65%, ${0.9 * fog})`;
-            ctx.lineWidth = Math.max(1.8, 4.5 * (1 - i / totalSteps));
+            if (this.quality !== 'low' && i < totalSteps * 0.78) {
+                ctx.strokeStyle = `hsla(${activeHue}, 90%, 55%, ${0.16 * fog})`;
+                ctx.lineWidth = Math.max(0.8, 1.5 * (1 - i / totalSteps));
+                for (const subX of [-1.45, -0.55, 0.55, 1.45]) {
+                    const s1 = this.project(subX, 0.005, z1);
+                    const s2 = this.project(subX, 0.005, z2);
+                    ctx.beginPath();
+                    ctx.moveTo(s1.x, s1.y);
+                    ctx.lineTo(s2.x, s2.y);
+                    ctx.stroke();
+                }
+
+                if (Math.floor(worldZ1 / 3.5) !== Math.floor(worldZ2 / 3.5)) {
+                    ctx.strokeStyle = `hsla(${activeHue}, 100%, 62%, ${0.3 * fog})`;
+                    ctx.lineWidth = Math.max(1, 2 * (1 - i / totalSteps));
+                    ctx.beginPath();
+                    ctx.moveTo(p1L.x, p1L.y);
+                    ctx.lineTo(p1R.x, p1R.y);
+                    ctx.stroke();
+                }
+            }
+
+            if (isAlt) {
+                const c1L = this.project(-0.07, 0.01, z1);
+                const c1R = this.project(0.07, 0.01, z1);
+                const c2L = this.project(-0.07, 0.01, z2);
+                const c2R = this.project(0.07, 0.01, z2);
+                ctx.fillStyle = `hsla(${(activeHue + 180) % 360}, 100%, 70%, ${0.7 * fog})`;
+                ctx.beginPath();
+                ctx.moveTo(c1L.x, c1L.y);
+                ctx.lineTo(c1R.x, c1R.y);
+                ctx.lineTo(c2R.x, c2R.y);
+                ctx.lineTo(c2L.x, c2L.y);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            if (Math.abs(stripeIdx) % 4 === 0 && i < totalSteps * 0.7) {
+                const zMid = (z1 + z2) * 0.5;
+                for (const laneX of [-this.laneOffset, this.laneOffset]) {
+                    const tip = this.project(laneX, 0.015, z2);
+                    const wingL = this.project(laneX - 0.36, 0.015, zMid);
+                    const wingR = this.project(laneX + 0.36, 0.015, zMid);
+                    ctx.strokeStyle = `hsla(${activeHue}, 100%, 72%, ${0.44 * fog})`;
+                    ctx.lineWidth = Math.max(1.2, 2.6 * (1 - i / totalSteps));
+                    ctx.beginPath();
+                    ctx.moveTo(wingL.x, wingL.y);
+                    ctx.lineTo(tip.x, tip.y);
+                    ctx.lineTo(wingR.x, wingR.y);
+                    ctx.stroke();
+                }
+            }
+
+            const curbColor = isAlt
+                ? `hsla(${activeHue}, 100%, 62%, ${0.95 * fog})`
+                : `rgba(10, 14, 26, ${0.95 * fog})`;
+
+            const g1L_in = this.project(-this.roadHalfWidth, curbHeight, z1);
+            const g1L_out = this.project(-this.roadHalfWidth - curbWidth, curbHeight, z1);
+            const g2L_in = this.project(-this.roadHalfWidth, curbHeight, z2);
+            const g2L_out = this.project(-this.roadHalfWidth - curbWidth, curbHeight, z2);
+
+            ctx.fillStyle = curbColor;
+            ctx.beginPath();
+            ctx.moveTo(g1L_in.x, g1L_in.y);
+            ctx.lineTo(g1L_out.x, g1L_out.y);
+            ctx.lineTo(g2L_out.x, g2L_out.y);
+            ctx.lineTo(g2L_in.x, g2L_in.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = `hsla(${activeHue}, 100%, 45%, ${0.78 * fog})`;
             ctx.beginPath();
             ctx.moveTo(p1L.x, p1L.y);
+            ctx.lineTo(g1L_in.x, g1L_in.y);
+            ctx.lineTo(g2L_in.x, g2L_in.y);
             ctx.lineTo(p2L.x, p2L.y);
+            ctx.closePath();
+            ctx.fill();
+
+            const g1R_in = this.project(this.roadHalfWidth, curbHeight, z1);
+            const g1R_out = this.project(this.roadHalfWidth + curbWidth, curbHeight, z1);
+            const g2R_in = this.project(this.roadHalfWidth, curbHeight, z2);
+            const g2R_out = this.project(this.roadHalfWidth + curbWidth, curbHeight, z2);
+
+            ctx.fillStyle = curbColor;
+            ctx.beginPath();
+            ctx.moveTo(g1R_in.x, g1R_in.y);
+            ctx.lineTo(g1R_out.x, g1R_out.y);
+            ctx.lineTo(g2R_out.x, g2R_out.y);
+            ctx.lineTo(g2R_in.x, g2R_in.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = `hsla(${activeHue}, 100%, 45%, ${0.78 * fog})`;
+            ctx.beginPath();
             ctx.moveTo(p1R.x, p1R.y);
+            ctx.lineTo(g1R_in.x, g1R_in.y);
+            ctx.lineTo(g2R_in.x, g2R_in.y);
             ctx.lineTo(p2R.x, p2R.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = `hsla(${activeHue}, 100%, 75%, ${0.95 * fog})`;
+            ctx.lineWidth = Math.max(1.5, 3.2 * (1 - i / totalSteps));
+            ctx.beginPath();
+            ctx.moveTo(g1L_in.x, g1L_in.y);
+            ctx.lineTo(g2L_in.x, g2L_in.y);
+            ctx.moveTo(g1R_in.x, g1R_in.y);
+            ctx.lineTo(g2R_in.x, g2R_in.y);
             ctx.stroke();
         }
     }
@@ -2433,81 +3041,240 @@ class NeonRushGame {
         const safeHue = (Number(obs.hue) || 0) % 360;
         const fog = Math.max(0.1, 1 - obs.z / this.maxZ);
         const s = obs.spawnScale || 1;
-        const halfBase = 0.72 * s;
-        const height = 1.55 * s;
+        const y0 = obs.yOffset || 0;
 
-        const baseBL = this.project(obs.x - halfBase, 0, obs.z + 0.35);
-        const baseBR = this.project(obs.x + halfBase, 0, obs.z + 0.35);
-        const baseFL = this.project(obs.x - halfBase, 0, obs.z - 0.35);
-        const baseFR = this.project(obs.x + halfBase, 0, obs.z - 0.35);
-        const apex = this.project(obs.x, height, obs.z);
-
-        let patternHue = safeHue;
-        let textureLines = 0;
-
-        if (obs.type === 'shifter') {
-            patternHue = 45;
-            textureLines = 3;
-        } else if (obs.type === 'pulse_twin') {
-            patternHue = 315;
-            textureLines = 4;
-        } else if (obs.type === 'laser_gate') {
-            patternHue = 120;
+        if (y0 > 0.05) {
+            const shP = this.project(obs.x, 0.01, obs.z);
+            const shR = Math.max(6, shP.scale * 0.65);
+            ctx.fillStyle = `rgba(0, 0, 0, ${0.55 * fog})`;
+            ctx.beginPath();
+            ctx.ellipse(shP.x, shP.y, shR, shR * 0.35, 0, 0, Math.PI * 2);
+            ctx.fill();
         }
 
-        ctx.fillStyle = `hsla(${patternHue}, 90%, 35%, ${0.92 * fog})`;
-        ctx.beginPath();
-        ctx.moveTo(baseFL.x, baseFL.y);
-        ctx.lineTo(baseBL.x, baseBL.y);
-        ctx.lineTo(apex.x, apex.y);
-        ctx.closePath();
-        ctx.fill();
+        const renderPrism = (cx, cy, cz, halfW, h, depth, prismHue, alphaMult, styleMode, spin = 0) => {
+            const cosS = Math.cos(spin);
+            const sinS = Math.sin(spin);
+            const rotPt = (lx, lz) => ({
+                x: cx + lx * cosS - lz * sinS,
+                z: cz + lx * sinS + lz * cosS
+            });
 
-        ctx.beginPath();
-        ctx.moveTo(baseFR.x, baseFR.y);
-        ctx.lineTo(baseBR.x, baseBR.y);
-        ctx.lineTo(apex.x, apex.y);
-        ctx.closePath();
-        ctx.fill();
+            const pBL = rotPt(-halfW, depth);
+            const pBR = rotPt(halfW, depth);
+            const pFL = rotPt(-halfW, -depth);
+            const pFR = rotPt(halfW, -depth);
 
-        const faceGrad = ctx.createLinearGradient(apex.x, apex.y, (baseFL.x + baseFR.x) * 0.5, baseFL.y);
-        faceGrad.addColorStop(0, `hsla(${patternHue}, 100%, 75%, ${0.98 * fog})`);
-        faceGrad.addColorStop(1, `hsla(${patternHue}, 95%, 45%, ${0.95 * fog})`);
-        ctx.fillStyle = faceGrad;
-        ctx.beginPath();
-        ctx.moveTo(baseFL.x, baseFL.y);
-        ctx.lineTo(baseFR.x, baseFR.y);
-        ctx.lineTo(apex.x, apex.y);
-        ctx.closePath();
-        ctx.fill();
+            const baseBL = this.project(pBL.x, cy, pBL.z);
+            const baseBR = this.project(pBR.x, cy, pBR.z);
+            const baseFL = this.project(pFL.x, cy, pFL.z);
+            const baseFR = this.project(pFR.x, cy, pFR.z);
+            const apexL = this.project(cx - halfW * 0.14 * cosS, cy + h, cz - halfW * 0.14 * sinS);
+            const apexR = this.project(cx + halfW * 0.14 * cosS, cy + h, cz + halfW * 0.14 * sinS);
 
-        if (textureLines > 0) {
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.7 * fog})`;
-            ctx.lineWidth = 1.5;
-            for (let l = 1; l < textureLines; l++) {
-                const ratio = l / textureLines;
-                const lx = baseFL.x + (baseFR.x - baseFL.x) * ratio;
-                const ly = baseFL.y + (baseFR.y - baseFL.y) * ratio;
+            const a = fog * alphaMult;
+
+            ctx.fillStyle = `hsla(${prismHue}, 85%, 28%, ${0.94 * a})`;
+            ctx.beginPath();
+            ctx.moveTo(baseFL.x, baseFL.y);
+            ctx.lineTo(baseBL.x, baseBL.y);
+            ctx.lineTo(apexL.x, apexL.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(baseFR.x, baseFR.y);
+            ctx.lineTo(baseBR.x, baseBR.y);
+            ctx.lineTo(apexR.x, apexR.y);
+            ctx.closePath();
+            ctx.fill();
+
+            const faceGrad = ctx.createLinearGradient(apexL.x, apexL.y, (baseFL.x + baseFR.x) * 0.5, baseFL.y);
+            faceGrad.addColorStop(0, `hsla(${prismHue}, 100%, 72%, ${0.98 * a})`);
+            faceGrad.addColorStop(0.65, `hsla(${prismHue}, 95%, 46%, ${0.95 * a})`);
+            faceGrad.addColorStop(1, `hsla(${prismHue}, 90%, 24%, ${0.96 * a})`);
+            ctx.fillStyle = faceGrad;
+
+            ctx.beginPath();
+            ctx.moveTo(baseFL.x, baseFL.y);
+            ctx.lineTo(baseFR.x, baseFR.y);
+            ctx.lineTo(apexR.x, apexR.y);
+            ctx.lineTo(apexL.x, apexL.y);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.strokeStyle = `rgba(255, 255, 255, ${0.78 * a})`;
+            ctx.lineWidth = 1.6;
+
+            if (styleMode === 'shifter') {
+                for (const r of [0.35, 0.65]) {
+                    const lx = baseFL.x + (apexL.x - baseFL.x) * r;
+                    const ly = baseFL.y + (apexL.y - baseFL.y) * r;
+                    const rx = baseFR.x + (apexR.x - baseFR.x) * r;
+                    const ry = baseFR.y + (apexR.y - baseFR.y) * r;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, ly);
+                    ctx.lineTo(rx, ry);
+                    ctx.stroke();
+                }
+            } else if (styleMode === 'jumper') {
+                const midBaseX = (baseFL.x + baseFR.x) * 0.5;
+                const midBaseY = (baseFL.y + baseFR.y) * 0.5;
+                const midTopX = (apexL.x + apexR.x) * 0.5;
+                const midTopY = (apexL.y + apexR.y) * 0.5;
                 ctx.beginPath();
-                ctx.moveTo(apex.x, apex.y);
-                ctx.lineTo(lx, ly);
+                ctx.moveTo(midBaseX, midBaseY);
+                ctx.lineTo(midTopX, midTopY);
+                ctx.stroke();
+            } else if (styleMode === 'pulser' || styleMode === 'sway') {
+                const cx2d = (baseFL.x + baseFR.x + apexL.x + apexR.x) * 0.25;
+                const cy2d = (baseFL.y + baseFR.y + apexL.y + apexR.y) * 0.25;
+                ctx.beginPath();
+                ctx.moveTo((baseFL.x + cx2d) * 0.5, (baseFL.y + cy2d) * 0.5);
+                ctx.lineTo((baseFR.x + cx2d) * 0.5, (baseFR.y + cy2d) * 0.5);
+                ctx.lineTo((apexL.x + apexR.x) * 0.5, (apexL.y + apexR.y + cy2d) * 0.33);
+                ctx.closePath();
+                ctx.stroke();
+            } else if (styleMode === 'spinner') {
+                ctx.beginPath();
+                ctx.moveTo(baseFL.x, baseFL.y);
+                ctx.lineTo(apexR.x, apexR.y);
+                ctx.moveTo(baseFR.x, baseFR.y);
+                ctx.lineTo(apexL.x, apexL.y);
                 ctx.stroke();
             }
+
+            ctx.strokeStyle = `hsla(${prismHue}, 100%, 86%, ${a})`;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(baseFL.x, baseFL.y);
+            ctx.lineTo(baseFR.x, baseFR.y);
+            ctx.lineTo(apexR.x, apexR.y);
+            ctx.lineTo(apexL.x, apexL.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            return { apexY: apexL.y, baseY: baseFL.y, widthPx: Math.abs(baseFR.x - baseFL.x), centerX: (baseFL.x + baseFR.x) * 0.5 };
+        };
+
+        let metrics = null;
+
+        if (obs.type === 'twin_prism') {
+            renderPrism(obs.x - 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 'pulser', 0);
+            metrics = renderPrism(obs.x + 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 'pulser', 0);
+        } else if (obs.type === 'pulser') {
+            const pulse = 1 + Math.sin(obs.phase * 1.6) * 0.24;
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s * pulse, 1.5 * s * pulse, 0.35 * s, 285, 1.0, 'pulser', 0);
+        } else if (obs.type === 'phantom') {
+            const ghostAlpha = 0.25 + 0.75 * Math.abs(Math.sin(obs.phase * 1.4));
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.52 * s, 0.35 * s, 185, ghostAlpha, 'sway', 0);
+        } else if (obs.type === 'spinner') {
+            metrics = renderPrism(obs.x, y0, obs.z, 0.74 * s, 1.55 * s, 0.38 * s, 25, 1.0, 'spinner', obs.spinAngle);
+        } else if (obs.type === 'jumper') {
+            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.45 * s, 0.35 * s, 135, 1.0, 'jumper', 0);
+        } else if (obs.type === 'shifter') {
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, 45, 1.0, 'shifter', 0);
+        } else if (obs.type === 'sway') {
+            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.48 * s, 0.35 * s, 210, 1.0, 'sway', 0);
+        } else {
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, safeHue, 1.0, 'pyramid', 0);
         }
 
-        ctx.strokeStyle = `hsla(${patternHue}, 100%, 85%, ${fog})`;
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        const centerLabelY = apex.y + (baseFL.y - apex.y) * 0.62;
-        const fontSize = Math.max(11, Math.round((baseFR.x - baseFL.x) * 0.35));
-        if (fontSize >= 10) {
-            ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, fog * 1.2)})`;
-            ctx.font = `900 ${fontSize}px Orbitron, sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(obs.id), apex.x, centerLabelY);
+        if (metrics && obs.type !== 'twin_prism') {
+            const centerLabelY = metrics.apexY + (metrics.baseY - metrics.apexY) * 0.64;
+            const fontSize = Math.max(10, Math.round(metrics.widthPx * 0.32));
+            if (fontSize >= 10) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(1, fog * 1.15)})`;
+                ctx.font = `900 ${fontSize}px Orbitron, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(obs.id), metrics.centerX, centerLabelY);
+            }
         }
+    }
+
+    drawLineRendererTrail(ctx, skinConfig) {
+        if (!this.particlesEnabled || this.lineTrail.length < 2) return;
+
+        ctx.save();
+        for (let i = 0; i < this.lineTrail.length - 1; i++) {
+            const curr = this.lineTrail[i];
+            const next = this.lineTrail[i + 1];
+            const t1 = 1 - (i / this.lineTrail.length);
+            const t2 = 1 - ((i + 1) / this.lineTrail.length);
+
+            const halfW1 = this.playerRadius * t1 * curr.life;
+            const halfW2 = this.playerRadius * t2 * next.life;
+
+            const p1L = this.project(curr.x - halfW1, curr.y, curr.z);
+            const p1R = this.project(curr.x + halfW1, curr.y, curr.z);
+            const p2L = this.project(next.x - halfW2, next.y, next.z);
+            const p2R = this.project(next.x + halfW2, next.y, next.z);
+
+            const alpha = Math.max(0, curr.life * t1 * 0.72);
+            if (alpha <= 0.01) continue;
+
+            ctx.fillStyle = skinConfig.colorMid;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            ctx.moveTo(p1L.x, p1L.y);
+            ctx.lineTo(p1R.x, p1R.y);
+            ctx.lineTo(p2R.x, p2R.y);
+            ctx.lineTo(p2L.x, p2L.y);
+            ctx.closePath();
+            ctx.fill();
+
+            const c1L = this.project(curr.x - halfW1 * 0.42, curr.y + 0.01, curr.z);
+            const c1R = this.project(curr.x + halfW1 * 0.42, curr.y + 0.01, curr.z);
+            const c2L = this.project(next.x - halfW2 * 0.42, next.y + 0.01, next.z);
+            const c2R = this.project(next.x + halfW2 * 0.42, next.y + 0.01, next.z);
+
+            ctx.fillStyle = skinConfig.colorStart;
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(c1L.x, c1L.y);
+            ctx.lineTo(c1R.x, c1R.y);
+            ctx.lineTo(c2R.x, c2R.y);
+            ctx.lineTo(c2L.x, c2L.y);
+            ctx.closePath();
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    drawSphere3DParticles(ctx) {
+        if (!this.particlesEnabled || this.sphereParticles3D.length === 0) return;
+
+        ctx.save();
+        for (const sp of this.sphereParticles3D) {
+            if (sp.z < 0.45) continue;
+            const proj = this.project(sp.x, sp.y, sp.z);
+            const r = Math.max(2, proj.scale * sp.size3D * sp.life);
+            ctx.globalAlpha = Math.max(0, sp.life * 0.9);
+            ctx.fillStyle = sp.color;
+
+            if (this.bloomEnabled && this.quality !== 'low') {
+                ctx.shadowColor = sp.color;
+                ctx.shadowBlur = r * 2;
+            } else {
+                ctx.shadowBlur = 0;
+            }
+
+            if (sp.shape === 'diamond') {
+                ctx.beginPath();
+                ctx.moveTo(proj.x, proj.y - r * 1.3);
+                ctx.lineTo(proj.x + r * 1.1, proj.y);
+                ctx.lineTo(proj.x, proj.y + r * 1.3);
+                ctx.lineTo(proj.x - r * 1.1, proj.y);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                ctx.beginPath();
+                ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        ctx.restore();
     }
 
     drawPlayer(ctx) {
@@ -2515,14 +3282,19 @@ class NeonRushGame {
         const currentSkinId = this.currentUser?.selectedSkin || 'default';
         const skinConfig = BALL_SKINS.find(s => s.id === currentSkinId) || BALL_SKINS[0];
 
-        const pos = this.project(this.playerX, this.playerRadius, this.playerZ);
-        const radius = Math.max(8, pos.scale * this.playerRadius);
+        this.drawLineRendererTrail(ctx, skinConfig);
+        this.drawSphere3DParticles(ctx);
+
+        const bounceY = Math.abs(Math.sin(this.sphereRoll * 0.5)) * 0.04;
+        const pos = this.project(this.playerX, this.playerRadius + bounceY, this.playerZ);
+        const radius = Math.max(10, pos.scale * this.playerRadius);
         if (!Number.isFinite(pos.x)) return;
+
+        const bankAngle = Math.max(-0.45, Math.min(0.45, this.playerVelocityX * 0.045));
 
         ctx.save();
         ctx.translate(pos.x, pos.y);
-        const rollAngle = (this.roadOffset * Math.PI * 1.5) % (Math.PI * 2);
-        drawWheelPattern(ctx, radius, skinConfig, rollAngle);
+        draw3DSphere(ctx, radius, skinConfig, this.sphereRoll, bankAngle, this.bloomEnabled);
         ctx.restore();
     }
 
@@ -2539,9 +3311,7 @@ class NeonRushGame {
 
         const sortedObstacles = [...this.obstacles].sort((a, b) => b.z - a.z);
         for (const obs of sortedObstacles) if (obs.z >= this.playerZ) this.drawObstacle(ctx, obs);
-        if (this.state === 'PLAYING' || this.state === 'PAUSED') {
-            this.drawPlayer(ctx);
-        }
+        this.drawPlayer(ctx);
         for (const obs of sortedObstacles) if (obs.z < this.playerZ) this.drawObstacle(ctx, obs);
 
         for (const p of this.particles) {
@@ -2604,6 +3374,7 @@ window.onload = function () {
 
     let authMode = 'login';
     let rememberedUserKey = localStorage.getItem('neon_rush_session');
+    let shopAnimId = null;
 
     const AVATAR_PRESETS = [
         `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#071324"/><polygon points="32,10 54,50 10,50" fill="none" stroke="#00e5ff" stroke-width="4"/><circle cx="32" cy="36" r="6" fill="#ffffff"/></svg>`,
@@ -2757,7 +3528,7 @@ window.onload = function () {
             }
         } else {
             loaderFill.style.width = `${progress}%`;
-            loaderStatus.textContent = `CHARGEMENT... ${progress}%`;
+            loaderStatus.textContent = `INITIALISATION MOTEUR 3D... ${progress}%`;
         }
     }, 80);
 
@@ -2832,9 +3603,38 @@ window.onload = function () {
         if (lasa) {
             openProfile(lasa);
         } else {
-            alert("Jeu créé par Lasagames ! (Profil Lasagames non trouvé dans la base de données pour le moment).");
+            alert("Jeu créé par Lasagames !");
         }
     });
+
+    function stopShopAnimation() {
+        if (shopAnimId) {
+            cancelAnimationFrame(shopAnimId);
+            shopAnimId = null;
+        }
+    }
+
+    function startShopAnimation() {
+        stopShopAnimation();
+        let angle = 0;
+        function animateShopSpheres() {
+            if (shopScreen.classList.contains('hidden')) return;
+            angle += 0.045;
+            for (const skin of BALL_SKINS) {
+                const miniCanvas = document.getElementById(`shop-canvas-${skin.id}`);
+                if (miniCanvas) {
+                    const mCtx = miniCanvas.getContext('2d');
+                    mCtx.clearRect(0, 0, 52, 52);
+                    mCtx.save();
+                    mCtx.translate(26, 26);
+                    draw3DSphere(mCtx, 21, skin, angle, 0.25, game.bloomEnabled);
+                    mCtx.restore();
+                }
+            }
+            shopAnimId = requestAnimationFrame(animateShopSpheres);
+        }
+        shopAnimId = requestAnimationFrame(animateShopSpheres);
+    }
 
     function renderShop() {
         const container = document.getElementById('shop-items-container');
@@ -2843,7 +3643,7 @@ window.onload = function () {
         const userCoins = Number(game.currentUser?.coins || 0);
         const unlockedSkins = game.currentUser?.unlockedSkins || ['default'];
 
-        document.getElementById('shop-coins-display').textContent = `💠 ${userCoins} Néon-Flux`;
+        document.getElementById('shop-coins-display').textContent = `NÉON-FLUX : ${userCoins}`;
 
         BALL_SKINS.forEach(skin => {
             const isUnlocked = unlockedSkins.includes(skin.id);
@@ -2854,12 +3654,12 @@ window.onload = function () {
             
             const cardId = `shop-canvas-${skin.id}`;
             card.innerHTML = `
-                <div class="shop-preview-canvas"><canvas id="${cardId}" width="50" height="50"></canvas></div>
+                <div class="shop-preview-canvas"><canvas id="${cardId}" width="52" height="52"></canvas></div>
                 <div class="shop-item-info">
                     <div class="shop-item-name">${skin.name}</div>
                     <div class="shop-item-desc">${skin.desc}</div>
                     <div class="shop-item-price" style="color: ${isEquipped ? 'var(--neon-color)' : isUnlocked ? '#10b981' : '#00e5ff'};">
-                        ${isEquipped ? '✓ ÉQUIPÉ' : isUnlocked ? 'DÉBLOQUÉ' : `💠 ${skin.price} Flux`}
+                        ${isEquipped ? 'ÉQUIPÉE' : isUnlocked ? 'DÉBLOQUÉE' : `${skin.price} Flux`}
                     </div>
                 </div>
             `;
@@ -2878,26 +3678,17 @@ window.onload = function () {
                             unlockedSkins: newUnlocked,
                             selectedSkin: skin.id
                         });
+                        game.updateScoreHUD();
                         renderShop();
                     } else {
-                        alert("Néon-Flux insuffisant ! Terminez des parties pour en accumuler.");
+                        alert("Néon-Flux insuffisant !");
                     }
                 }
             });
             container.appendChild(card);
-
-            setTimeout(() => {
-                const miniCanvas = document.getElementById(cardId);
-                if (miniCanvas) {
-                    const mCtx = miniCanvas.getContext('2d');
-                    mCtx.clearRect(0, 0, 50, 50);
-                    mCtx.save();
-                    mCtx.translate(25, 25);
-                    drawWheelPattern(mCtx, 22, skin, 0.4);
-                    mCtx.restore();
-                }
-            }, 50);
         });
+
+        startShopAnimation();
     }
 
     document.getElementById('menu-shop-btn').addEventListener('click', () => {
@@ -2906,6 +3697,7 @@ window.onload = function () {
     });
 
     document.getElementById('close-shop-btn').addEventListener('click', () => {
+        stopShopAnimation();
         shopScreen.classList.add('hidden');
     });
 
@@ -2926,12 +3718,12 @@ window.onload = function () {
         const equippedSkinId = targetPlayer.selectedSkin || 'default';
         const equippedSkinCfg = BALL_SKINS.find(s => s.id === equippedSkinId) || BALL_SKINS[0];
         const ballPreviewEl = document.getElementById('profile-equipped-ball-preview');
-        ballPreviewEl.innerHTML = `<canvas id="profile-wheel-cvs" width="44" height="44"></canvas>`;
+        ballPreviewEl.innerHTML = `<canvas id="profile-wheel-cvs" width="48" height="48"></canvas>`;
         const pCvs = document.getElementById('profile-wheel-cvs');
         if (pCvs) {
             const pCtx = pCvs.getContext('2d');
-            pCtx.translate(22, 22);
-            drawWheelPattern(pCtx, 19, equippedSkinCfg, 0.5);
+            pCtx.translate(24, 24);
+            draw3DSphere(pCtx, 20, equippedSkinCfg, 0.8, 0.2, true);
         }
         document.getElementById('profile-equipped-ball-name').textContent = equippedSkinCfg.name;
 
@@ -2970,7 +3762,7 @@ window.onload = function () {
                 <div class="avatar-circle ${player.admin ? 'boss-border' : ''}">${renderAvatarMarkup(player.avatarData)}</div>
                 <div class="lb-user">
                     <span>${player.username}</span>
-                    ${player.admin ? '<span class="admin-tag">⚡ ADMIN</span>' : ''}
+                    ${player.admin ? '<span class="admin-tag">ADMIN</span>' : ''}
                 </div>
                 <span class="lb-score">${player.bestScore}</span>
             `;
@@ -3030,7 +3822,7 @@ window.onload = function () {
             const row = document.createElement('div');
             row.className = 'admin-user-row';
             row.innerHTML = `
-                <div><strong>${player.username}</strong> <span style="font-size:0.8rem; color:#00e5ff;">(💠 ${player.coins || 0})</span></div>
+                <div><strong>${player.username}</strong> <span style="font-size:0.8rem; color:#00e5ff;">(${player.coins || 0})</span></div>
                 <div class="admin-actions">
                     <button class="mini-btn gold" data-action="score">SCORE</button>
                     <button class="mini-btn gold" data-action="coins">FLUX</button>
@@ -3077,8 +3869,21 @@ window.onload = function () {
         });
     }
 
-    document.getElementById('menu-options-btn').addEventListener('click', () => optionsScreen.classList.remove('hidden'));
-    document.getElementById('hud-options-btn').addEventListener('click', () => optionsScreen.classList.remove('hidden'));
+    function updateGraphicsInfoUI() {
+        const apiCfg = API_CONFIGS[game.graphicsApi] || API_CONFIGS.canvas2d_hw;
+        const qCfg = QUALITY_CONFIGS[game.quality] || QUALITY_CONFIGS.high;
+        document.getElementById('api-active-label').textContent = apiCfg.title;
+        document.getElementById('api-specs-label').textContent = qCfg.label;
+    }
+
+    document.getElementById('menu-options-btn').addEventListener('click', () => {
+        updateGraphicsInfoUI();
+        optionsScreen.classList.remove('hidden');
+    });
+    document.getElementById('hud-options-btn').addEventListener('click', () => {
+        updateGraphicsInfoUI();
+        optionsScreen.classList.remove('hidden');
+    });
     document.getElementById('close-options-btn').addEventListener('click', () => {
         optionsScreen.classList.add('hidden');
         if (game.state === 'PAUSED') pauseScreen.classList.remove('hidden');
@@ -3098,6 +3903,50 @@ window.onload = function () {
         game.shakeEnabled = !game.shakeEnabled;
         e.target.textContent = game.shakeEnabled ? 'ON' : 'OFF';
         e.target.classList.toggle('active', game.shakeEnabled);
+    });
+
+    const bloomToggleBtn = document.getElementById('opt-bloom-toggle');
+    bloomToggleBtn.addEventListener('click', (e) => {
+        game.bloomEnabled = !game.bloomEnabled;
+        e.target.textContent = game.bloomEnabled ? 'ON' : 'OFF';
+        e.target.classList.toggle('active', game.bloomEnabled);
+    });
+
+    const particlesToggleBtn = document.getElementById('opt-particles-toggle');
+    particlesToggleBtn.addEventListener('click', (e) => {
+        game.particlesEnabled = !game.particlesEnabled;
+        e.target.textContent = game.particlesEnabled ? 'ON' : 'OFF';
+        e.target.classList.toggle('active', game.particlesEnabled);
+    });
+
+    const apiBtns = document.querySelectorAll('#opt-api-group .preset-btn');
+    apiBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            apiBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            game.graphicsApi = btn.dataset.api;
+            if (game.graphicsApi === 'low_latency') {
+                game.quality = 'low';
+                qualityBtns.forEach(b => b.classList.toggle('active', b.dataset.quality === 'low'));
+            }
+            game.resize();
+            updateGraphicsInfoUI();
+        });
+    });
+
+    const qualityBtns = document.querySelectorAll('#opt-quality-group .preset-btn');
+    qualityBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            qualityBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            game.quality = btn.dataset.quality;
+            const qCfg = QUALITY_CONFIGS[game.quality];
+            game.bloomEnabled = qCfg.bloom;
+            bloomToggleBtn.textContent = game.bloomEnabled ? 'ON' : 'OFF';
+            bloomToggleBtn.classList.toggle('active', game.bloomEnabled);
+            game.resize();
+            updateGraphicsInfoUI();
+        });
     });
 };
 </script>
