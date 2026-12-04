@@ -52,6 +52,75 @@
             background: #000000;
         }
 
+        /* Moniteur de performances (FPS / GPU / RAM) */
+        #perf-monitor {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            width: 240px;
+            background: rgba(6, 10, 20, 0.88);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            border-left: 3px solid #00e5ff;
+            border-radius: 12px;
+            padding: 12px 14px;
+            z-index: 90;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.85), 0 0 15px rgba(0, 229, 255, 0.15);
+            pointer-events: none;
+            font-family: 'Orbitron', sans-serif;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        #perf-monitor.hidden {
+            display: none;
+        }
+
+        .perf-header {
+            font-size: 0.65rem;
+            font-weight: 900;
+            letter-spacing: 1.5px;
+            color: #00e5ff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .perf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.72rem;
+        }
+
+        .perf-label {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 0.65rem;
+        }
+
+        .perf-val {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .perf-bar-bg {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 2px;
+        }
+
+        .perf-bar-fill {
+            height: 100%;
+            width: 30%;
+            background: #00e5ff;
+            transition: width 0.2s ease, background 0.2s ease;
+        }
+
         /* Interface HUD en jeu */
         #hud {
             position: absolute;
@@ -167,14 +236,12 @@
             fill: currentColor;
         }
 
-        /* Menu Principal Redessiné (Titre en haut à gauche, boutons au centre à gauche, stats en haut à droite) */
+        /* ================= MENU PRINCIPAL ================= */
         #start-screen {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.82);
-            display: grid;
-            grid-template-columns: minmax(320px, 420px) 1fr;
-            grid-template-rows: auto 1fr;
+            background: rgba(0, 0, 0, 0.78);
+            display: block;
             padding: clamp(24px, 4vh, 44px) clamp(24px, 4vw, 56px);
             z-index: 20;
             transition: opacity 0.4s ease, visibility 0.4s ease;
@@ -188,10 +255,10 @@
             pointer-events: none;
         }
 
-        /* 1. Titre en haut à gauche */
-        .menu-title-area {
-            grid-column: 1;
-            grid-row: 1;
+        .menu-top-left-zone {
+            position: absolute;
+            top: clamp(24px, 4vh, 44px);
+            left: clamp(24px, 4vw, 56px);
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -228,92 +295,109 @@
             filter: drop-shadow(0 0 18px rgba(0, 229, 255, 0.45));
         }
 
-        /* 2. Boutons au centre à gauche */
-        .menu-center-left {
-            grid-column: 1;
-            grid-row: 2;
+        .menu-center-left-zone {
+            position: absolute;
+            top: 50%;
+            left: clamp(24px, 4vw, 56px);
+            transform: translateY(-50%);
             display: flex;
             flex-direction: column;
-            justify-content: center;
-            align-items: flex-start;
             gap: 12px;
-            width: 100%;
+            width: min(90vw, 340px);
             pointer-events: auto;
-            padding-top: 10px;
-            padding-bottom: 10px;
         }
 
-        .menu-sidebar-card {
-            width: 100%;
-            background: rgba(8, 10, 18, 0.88);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-left: 4px solid var(--neon-color);
-            border-radius: 20px;
-            padding: 18px 20px;
-            backdrop-filter: blur(16px);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(0, 229, 255, 0.12);
+        .menu-btn-vertical {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.88rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
+            background: rgba(12, 16, 30, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 15px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.22s ease;
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .menu-top-bar {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .menu-actions {
-            display: flex;
-            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
             width: 100%;
-            gap: 10px;
         }
 
-        .menu-buttons-grid {
+        .menu-btn-vertical svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            flex-shrink: 0;
+        }
+
+        .menu-btn-vertical.primary-play {
+            background: var(--neon-color);
+            color: #000000;
+            border-color: var(--neon-color);
+            font-size: 1.05rem;
+            box-shadow: 0 0 25px var(--neon-glow), 0 8px 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .menu-btn-vertical.primary-play:hover {
+            background: #ffffff;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 0 35px var(--neon-color), 0 10px 25px rgba(0, 0, 0, 0.7);
+        }
+
+        .menu-btn-vertical:hover:not(.primary-play) {
+            border-color: var(--neon-color);
+            background: rgba(0, 229, 255, 0.15);
+            box-shadow: 0 0 20px var(--neon-glow);
+            transform: translateY(-2px);
+        }
+
+        .menu-subgrid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
+            gap: 10px;
             width: 100%;
         }
 
-        .menu-footer-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            width: 100%;
-        }
-
-        /* 3. Nombre de néon-flux et meilleur score en haut à droite (simplifiés, chiffres + icônes SVG) */
-        .menu-top-right {
-            grid-column: 2;
-            grid-row: 1;
-            justify-self: flex-end;
+        .menu-top-right-zone {
+            position: absolute;
+            top: clamp(24px, 4vh, 44px);
+            right: clamp(24px, 4vw, 56px);
             display: flex;
-            align-items: center;
-            gap: 16px;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 14px;
             pointer-events: auto;
+            max-width: 360px;
+            width: 100%;
+        }
+
+        .menu-scores-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            justify-content: flex-end;
         }
 
         .menu-stat-pill {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: rgba(12, 15, 28, 0.85);
+            background: rgba(12, 15, 28, 0.88);
             border: 1px solid rgba(255, 255, 255, 0.15);
-            padding: 10px 18px;
+            padding: 12px 18px;
             border-radius: 999px;
             backdrop-filter: blur(12px);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
         }
 
         .menu-stat-icon {
-            width: 22px;
-            height: 22px;
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -327,48 +411,216 @@
 
         .menu-stat-digits {
             font-family: 'Orbitron', sans-serif;
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             font-weight: 900;
             letter-spacing: 1px;
         }
 
-        .secondary-btn {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.72rem;
-            font-weight: 700;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            color: #ffffff;
-            background: rgba(16, 20, 36, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 11px 10px;
-            border-radius: 12px;
-            cursor: pointer;
-            backdrop-filter: blur(10px);
-            transition: all 0.22s ease;
+        .menu-profile-card {
+            width: 100%;
+            background: rgba(8, 10, 18, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 4px solid var(--neon-color);
+            border-radius: 20px;
+            padding: 18px 20px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 25px rgba(0, 229, 255, 0.12);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .menu-profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .player-pill {
             display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 20, 36, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 6px 14px;
+            border-radius: 999px;
+            backdrop-filter: blur(8px);
+        }
+
+        .player-pill.is-boss {
+            border-color: #00e5ff;
+            background: linear-gradient(90deg, rgba(0, 45, 75, 0.88), rgba(20, 22, 38, 0.85));
+            box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
+        }
+
+        .player-pill-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #ffffff;
+        }
+
+        .menu-stats-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .mini-stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .mini-stat-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #fff;
+            margin-top: 2px;
+        }
+
+        /* ================= BOÎTES DE DIALOGUE PERSONNALISÉES ================= */
+        #custom-dialog-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
             justify-content: center;
             align-items: center;
-            gap: 6px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+            z-index: 100;
+            padding: 20px;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+        #custom-dialog-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .custom-dialog-box {
+            background: linear-gradient(165deg, rgba(16, 20, 36, 0.98), rgba(8, 10, 18, 0.99));
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 24px;
+            padding: 28px 32px;
+            width: min(92vw, 440px);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.95), 0 0 35px rgba(0, 229, 255, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            animation: dialogPopIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes dialogPopIn {
+            from { opacity: 0; transform: scale(0.88) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .dialog-icon-container {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.25));
+        }
+
+        .dialog-icon-container svg {
             width: 100%;
+            height: 100%;
         }
 
-        .secondary-btn svg {
-            width: 15px;
-            height: 15px;
-            fill: currentColor;
-            flex-shrink: 0;
+        .dialog-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #ffffff;
         }
 
-        .secondary-btn:hover {
-            border-color: var(--neon-color);
-            background: rgba(0, 229, 255, 0.16);
+        .dialog-message {
+            font-size: 1.05rem;
+            line-height: 1.45;
+            color: rgba(255, 255, 255, 0.82);
+        }
+
+        .dialog-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 229, 255, 0.5);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .dialog-input:focus {
+            border-color: #00e5ff;
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.45);
+        }
+
+        .dialog-buttons {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .dialog-btn {
+            flex: 1;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            padding: 13px 18px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .dialog-btn.confirm {
+            background: var(--neon-color);
+            color: #000000;
             box-shadow: 0 0 20px var(--neon-glow);
+        }
+
+        .dialog-btn.confirm:hover {
+            background: #ffffff;
             transform: translateY(-2px);
         }
 
-        /* Modales & Panneaux */
+        .dialog-btn.cancel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .dialog-btn.cancel:hover {
+            background: rgba(255, 255, 255, 0.16);
+        }
+
+        /* ================= MODALES & PANNEAUX ================= */
         .modal-card {
             background: rgba(10, 12, 22, 0.96);
             border: 1px solid rgba(255, 255, 255, 0.2);
@@ -394,7 +646,7 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 24px;
             padding: 28px 34px;
-            width: min(94vw, 540px);
+            width: min(94vw, 560px);
             max-height: 90vh;
             overflow-y: auto;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.6);
@@ -411,6 +663,8 @@
             align-items: center;
             border-bottom: 1px solid rgba(255, 255, 255, 0.12);
             padding-bottom: 14px;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .options-title {
@@ -808,32 +1062,6 @@
             display: block;
         }
 
-        .player-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(16, 20, 36, 0.85);
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            padding: 6px 14px;
-            border-radius: 999px;
-            backdrop-filter: blur(8px);
-            transition: all 0.3s ease;
-        }
-
-        .player-pill.is-boss {
-            border-color: #00e5ff;
-            background: linear-gradient(90deg, rgba(0, 45, 75, 0.88), rgba(20, 22, 38, 0.85));
-            box-shadow: 0 0 22px rgba(0, 229, 255, 0.45);
-        }
-
-        .player-pill-name {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 0.82rem;
-            font-weight: 700;
-            letter-spacing: 1.5px;
-            color: #ffffff;
-        }
-
         .admin-tag {
             font-family: 'Orbitron', sans-serif;
             font-size: 0.65rem;
@@ -847,7 +1075,6 @@
             border: 1px solid rgba(255, 255, 255, 0.6);
             box-shadow: 0 0 15px rgba(0, 255, 255, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.5);
             animation: lightningSparkle 2s ease infinite;
-            position: relative;
         }
 
         @keyframes lightningSparkle {
@@ -1202,136 +1429,330 @@
             margin-bottom: 16px;
         }
 
-        .charts-row {
-            display: grid;
-            grid-template-columns: 145px 1fr;
-            gap: 14px;
-            align-items: stretch;
-            margin-bottom: 16px;
-        }
-
-        .chart-card {
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 14px;
+        /* ================= BOUTIQUE GRID REFONDUE ================= */
+        .shop-modal {
+            width: min(96vw, 1180px);
+            max-height: 92vh;
+            padding: clamp(20px, 3vw, 32px);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .shop-header-balance {
+            display: inline-flex;
+            align-items: center;
             gap: 8px;
+            background: rgba(0, 229, 255, 0.12);
+            border: 1px solid rgba(0, 229, 255, 0.45);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 900;
+            color: #00e5ff;
+            box-shadow: 0 0 18px rgba(0, 229, 255, 0.25);
         }
 
-        .ring-wrap {
-            position: relative;
-            width: 104px;
-            height: 104px;
-            margin: 4px auto;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        .shop-header-balance svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
         }
 
-        .ring-center-label {
-            position: absolute;
+        .shop-toolbar {
             display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .bar-chart-area {
-            display: flex;
-            align-items: flex-end;
+            flex-wrap: wrap;
             justify-content: space-between;
-            gap: 6px;
-            height: 108px;
-            padding-top: 16px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 14px;
+            border-radius: 16px;
+            flex-shrink: 0;
         }
 
+        .shop-filters {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .shop-filter-btn {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(12, 16, 30, 0.7);
+            color: rgba(255, 255, 255, 0.75);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .shop-filter-btn:hover {
+            border-color: var(--neon-color);
+            color: #ffffff;
+        }
+
+        .shop-filter-btn.active {
+            background: var(--neon-color);
+            color: #000000;
+            border-color: var(--neon-color);
+            box-shadow: 0 0 14px var(--neon-glow);
+        }
+
+        .shop-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            max-width: 300px;
+        }
+
+        .shop-search-input {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            padding: 8px 16px;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .shop-search-input:focus {
+            border-color: var(--neon-color);
+            box-shadow: 0 0 12px var(--neon-glow);
+        }
+
+        /* Nouveau Layout Grid parfaitement calibré */
         .shop-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-            gap: 12px;
-            max-height: 55vh;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            grid-auto-rows: 1fr;
+            gap: 18px;
             overflow-y: auto;
-            padding-right: 6px;
+            padding: 6px 8px 12px 4px;
+            flex: 1;
+            min-height: 320px;
+            max-height: 58vh;
         }
 
         .shop-item-card {
-            background: linear-gradient(135deg, rgba(20, 24, 42, 0.88), rgba(10, 12, 22, 0.96));
+            background: linear-gradient(165deg, rgba(22, 28, 50, 0.95) 0%, rgba(9, 12, 22, 0.98) 100%);
             border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 16px;
-            padding: 14px;
-            display: flex;
+            border-radius: 20px;
+            padding: 18px 16px;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
             align-items: center;
-            gap: 14px;
+            justify-items: center;
+            text-align: center;
+            gap: 12px;
             cursor: pointer;
-            transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
             position: relative;
             overflow: hidden;
+            min-height: 255px;
+        }
+
+        .shop-item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--card-accent, var(--neon-color));
+            opacity: 0.65;
+            transition: opacity 0.2s ease;
         }
 
         .shop-item-card:hover {
-            border-color: var(--neon-color);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), 0 0 14px var(--neon-glow);
+            border-color: var(--card-accent, var(--neon-color));
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.78), 0 0 20px rgba(0, 229, 255, 0.22);
+        }
+
+        .shop-item-card:hover::before {
+            opacity: 1;
         }
 
         .shop-item-card.selected {
             border-color: var(--neon-color);
-            background: linear-gradient(135deg, rgba(0, 229, 255, 0.18), rgba(15, 20, 36, 0.96));
-            box-shadow: 0 0 22px var(--neon-glow);
+            background: linear-gradient(165deg, rgba(0, 229, 255, 0.2) 0%, rgba(12, 16, 30, 0.98) 100%);
+            box-shadow: 0 0 28px var(--neon-glow);
         }
 
-        .shop-preview-canvas {
-            width: 58px;
-            height: 58px;
+        .shop-card-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.6rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+
+        .shop-card-badge.equipped {
+            background: var(--neon-color);
+            color: #000000;
+            box-shadow: 0 0 10px var(--neon-glow);
+        }
+
+        .shop-card-badge.unlocked {
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(16, 185, 129, 0.6);
+            color: #34d399;
+        }
+
+        .shop-card-badge.locked {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        .shop-preview-stage {
+            width: 88px;
+            height: 88px;
             border-radius: 50%;
-            background: #000000;
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: radial-gradient(circle, rgba(255,255,255,0.09) 0%, rgba(0,0,0,0.92) 75%);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             display: flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8);
+            margin-top: 6px;
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.92), 0 6px 18px rgba(0, 0, 0, 0.75);
         }
 
-        .shop-item-info {
+        .shop-item-body {
             display: flex;
             flex-direction: column;
-            gap: 3px;
-            flex: 1;
-            text-align: left;
+            gap: 6px;
+            width: 100%;
+            justify-content: center;
         }
 
         .shop-item-name {
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.85rem;
-            font-weight: 700;
+            font-size: 0.9rem;
+            font-weight: 800;
             color: #ffffff;
-            letter-spacing: 0.4px;
-        }
-
-        .shop-item-desc {
-            font-size: 0.78rem;
-            color: rgba(255, 255, 255, 0.65);
+            letter-spacing: 0.5px;
             line-height: 1.25;
         }
 
-        .shop-item-price {
+        .shop-item-desc {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.35;
+        }
+
+        .shop-item-action {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
             font-family: 'Orbitron', sans-serif;
-            font-size: 0.8rem;
-            font-weight: 900;
-            margin-top: 3px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .shop-item-action.state-equipped {
+            background: var(--neon-color);
+            color: #000000;
+            box-shadow: 0 0 14px var(--neon-glow);
+        }
+
+        .shop-item-action.state-unlocked {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #34d399;
+        }
+
+        .shop-item-action.state-buyable {
+            background: rgba(0, 229, 255, 0.16);
+            border-color: rgba(0, 229, 255, 0.65);
+            color: #00e5ff;
+        }
+
+        .shop-item-action.state-expensive {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.14);
+            color: rgba(255, 255, 255, 0.45);
+        }
+
+        .shop-item-action svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
         }
     </style>
 </head>
 <body>
 
 <div id="game-container">
-    <!-- Élément audio pour music_game.mp3 -->
     <audio id="game-music" src="music_game.mp3" loop preload="auto"></audio>
+
+    <!-- Moniteur de performances en temps réel -->
+    <div id="perf-monitor" class="hidden">
+        <div class="perf-header">
+            <span>TÉLÉMÉTRIE MOTEUR</span>
+            <span id="perf-api-tag">HW</span>
+        </div>
+        <div class="perf-row">
+            <span class="perf-label">FPS / FRAME</span>
+            <span id="perf-fps" class="perf-val" style="color: #00e5ff;">60 FPS (16.6ms)</span>
+        </div>
+        <div class="perf-row">
+            <span class="perf-label">CHARGE GPU EST.</span>
+            <span id="perf-gpu" class="perf-val">28%</span>
+        </div>
+        <div class="perf-bar-bg">
+            <div id="perf-gpu-bar" class="perf-bar-fill"></div>
+        </div>
+        <div class="perf-row">
+            <span class="perf-label">MÉMOIRE JS</span>
+            <span id="perf-mem" class="perf-val">24 MB</span>
+        </div>
+        <div class="perf-row">
+            <span class="perf-label">ENTITÉS / DRAW</span>
+            <span id="perf-entities" class="perf-val">0 / 62</span>
+        </div>
+        <div class="perf-row">
+            <span class="perf-label">POST-FX</span>
+            <span id="perf-postfx" class="perf-val" style="color: #a855f7;">ACTIF</span>
+        </div>
+    </div>
+
+    <!-- Boîte de dialogue personnalisée avec vos 4 icônes SVG -->
+    <div id="custom-dialog-overlay" class="hidden">
+        <div class="custom-dialog-box">
+            <div id="dialog-icon-slot" class="dialog-icon-container"></div>
+            <h3 id="dialog-title-slot" class="dialog-title">INFORMATION</h3>
+            <p id="dialog-message-slot" class="dialog-message">Message du système.</p>
+            <input id="dialog-input-slot" type="text" class="dialog-input" style="display: none;">
+            <div id="dialog-buttons-slot" class="dialog-buttons"></div>
+        </div>
+    </div>
 
     <!-- Écran de chargement -->
     <div id="loading-screen">
@@ -1374,7 +1795,7 @@
                     <button id="auth-submit-btn" type="submit" class="neon-btn" style="width: 100%; padding: 15px; font-size: 1.05rem; margin-top: 4px;">
                         ENTRER DANS L'ARÈNE
                     </button>
-                    <button id="auth-logout-other-btn" type="button" class="secondary-btn" style="width: 100%; justify-content: center; display: none;">
+                    <button id="auth-logout-other-btn" type="button" class="menu-btn-vertical" style="width: 100%; justify-content: center; display: none; border-color: rgba(255,65,95,0.4); color: #ff8fa3;">
                         SE DÉCONNECTER (AUTRE COMPTE)
                     </button>
                 </div>
@@ -1396,74 +1817,82 @@
             <button id="hud-pause-btn" class="hud-icon-btn" title="Pause" aria-label="Pause">
                 <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
             </button>
-            <button id="hud-options-btn" class="hud-icon-btn" title="Options" aria-label="Options">
-                <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l-2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
-            </button>
         </div>
     </div>
 
-    <!-- Menu Principal Redessiné -->
+    <!-- Menu Principal -->
     <div id="start-screen" class="hidden">
-        <!-- 1. Titre en haut à gauche -->
-        <div class="menu-title-area">
-            <span class="menu-badge">COASTER 3D</span>
+        <div class="menu-top-left-zone">
+            <span class="menu-badge">COASTER 3D ARCADE</span>
             <h1 class="menu-title">NEON RUSH</h1>
         </div>
 
-        <!-- 3. Nombre de néon-flux et meilleur score en haut à droite (chiffres et icônes SVG) -->
-        <div class="menu-top-right">
-            <div class="menu-stat-pill" title="Meilleur Score">
-                <div class="menu-stat-icon" style="color: var(--neon-color);">
-                    <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+        <div class="menu-top-right-zone">
+            <div class="menu-scores-row">
+                <div class="menu-stat-pill" title="Meilleur Score">
+                    <div class="menu-stat-icon" style="color: var(--neon-color);">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+                    </div>
+                    <div id="menu-best-score" class="menu-stat-digits" style="color: var(--neon-color);">0</div>
                 </div>
-                <div id="menu-best-score" class="menu-stat-digits" style="color: var(--neon-color);">0</div>
-            </div>
-            <div class="menu-stat-pill" title="Néon-Flux">
-                <div class="menu-stat-icon" style="color: #00e5ff;">
-                    <svg viewBox="0 0 24 24"><path d="M12 2L2 12L12 22L22 12L12 2Z"/></svg>
+                <div class="menu-stat-pill" title="Néon-Flux">
+                    <div class="menu-stat-icon" style="color: #00e5ff;">
+                        <svg viewBox="0 0 24 24"><path d="M12 2L2 12L12 22L22 12L12 2Z"/></svg>
+                    </div>
+                    <div id="menu-flux-score" class="menu-stat-digits" style="color: #00e5ff;">0</div>
                 </div>
-                <div id="menu-flux-score" class="menu-stat-digits" style="color: #00e5ff;">0</div>
             </div>
-        </div>
 
-        <!-- 2. Boutons au centre à gauche -->
-        <div class="menu-center-left">
-            <aside class="menu-sidebar-card">
-                <div class="menu-top-bar">
+            <div class="menu-profile-card">
+                <div class="menu-profile-header">
                     <div id="menu-player-pill" class="player-pill">
                         <div id="menu-player-avatar" class="avatar-circle"></div>
                         <span id="menu-player-name" class="player-pill-name">JOUEUR</span>
-                        <span id="menu-admin-badge" class="admin-tag" style="display: none;">ADMIN</span>
+                    </div>
+                    <span id="menu-admin-badge" class="admin-tag" style="display: none;">ADMIN</span>
+                </div>
+                <div class="menu-stats-mini-grid">
+                    <div class="mini-stat-box">
+                        <span class="score-label" style="font-size:0.58rem;">Parties</span>
+                        <span id="menu-stat-games" class="mini-stat-val">0</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="score-label" style="font-size:0.58rem;">Moyen</span>
+                        <span id="menu-stat-avg" class="mini-stat-val">0</span>
+                    </div>
+                    <div class="mini-stat-box">
+                        <span class="score-label" style="font-size:0.58rem;">Total</span>
+                        <span id="menu-stat-total" class="mini-stat-val" style="color:var(--neon-color);">0</span>
                     </div>
                 </div>
-                
-                <div class="menu-actions">
-                    <button id="start-btn" class="neon-btn">JOUER</button>
-                    <div class="menu-buttons-grid">
-                        <button id="menu-shop-btn" class="secondary-btn" style="border-color: #00e5ff; color: #a5f3fc;">
-                            <svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12C3 17 7 21 12 21C17 21 21 17 21 12C21 7 17 3 12 3M12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19Z"/></svg>
-                            SPHÈRES (32)
-                        </button>
-                        <button id="menu-profile-btn" class="secondary-btn">
-                            <svg viewBox="0 0 24 24"><path d="M12 4A4 4 0 0 1 16 8A4 4 0 0 1 12 12A4 4 0 0 1 8 8A4 4 0 0 1 12 4M12 14C16.42 14 20 15.79 20 18V20H4V18C4 15.79 7.58 14 12 14Z"/></svg>
-                            PROFIL
-                        </button>
-                        <button id="menu-leaderboard-btn" class="secondary-btn">
-                            <svg viewBox="0 0 24 24"><path d="M16 11V3H8V11H2V21H22V11H16M10 5H14V19H10V5M4 13H8V19H4V13M20 19H16V13H20V19Z"/></svg>
-                            CLASSEMENT
-                        </button>
-                        <button id="menu-options-btn" class="secondary-btn">
-                            <svg viewBox="0 0 24 24"><path d="M12 15.5A3.5 3.5 0 0 1 8.5 12A3.5 3.5 0 0 1 12 8.5A3.5 3.5 0 0 1 15.5 12A3.5 3.5 0 0 1 12 15.5M19.43 12.97C19.47 12.65 19.5 12.33 19.5 12C19.5 11.67 19.47 11.34 19.43 11L21.54 9.37C21.73 9.22 21.78 8.95 21.66 8.73L19.66 5.27C19.54 5.05 19.27 4.97 19.05 5.05L16.56 6.05C16.04 5.65 15.48 5.32 14.87 5.07L14.49 2.42C14.46 2.18 14.25 2 14 2H10C9.75 2 9.54 2.18 9.51 2.42L9.13 5.07C8.52 5.32 7.96 5.66 7.44 6.05L4.95 5.05C4.73 4.96 4.46 5.05 4.34 5.27L2.34 8.73C2.21 8.95 2.27 9.22 2.46 9.37L4.57 11C4.53 11.34 4.5 11.67 4.5 12C4.5 12.33 4.53 12.65 4.57 12.97L2.46 14.63C2.27 14.78 2.21 15.05 2.34 15.27L4.34 18.73C4.46 18.95 4.73 19.03 4.95 18.95L17.44 17.95C17.96 18.35 18.52 18.68 19.13 18.93L19.51 21.58C19.54 21.82 19.75 22 20 22H24C24.25 22 24.46 21.82 24.49 21.58L24.87 18.93C25.48 18.68 26.04 18.34 26.56 17.95L29.05 18.95C29.27 19.04 29.54 18.95 29.66 18.73L31.66 15.27C31.79 15.05 31.73 14.78 31.54 14.63L29.43 12.97Z"/></svg>
-                            OPTIONS
-                        </button>
-                    </div>
-                    <button id="menu-admin-btn" class="secondary-btn admin-btn" style="display: none;">POUVOIRS ADMIN</button>
-                    <div class="menu-footer-row">
-                        <button id="menu-credits-btn" class="secondary-btn" style="border-color: #a855f7; color: #e9d5ff;">LASAGAMES</button>
-                        <button id="menu-logout-btn" class="secondary-btn" style="border-color: rgba(255,65,95,0.4); color: #ff8fa3;">QUITTER</button>
-                    </div>
-                </div>
-            </aside>
+            </div>
+        </div>
+
+        <div class="menu-center-left-zone">
+            <button id="start-btn" class="menu-btn-vertical primary-play">
+                <span>JOUER</span>
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button id="menu-shop-btn" class="menu-btn-vertical" style="border-color: #00e5ff; color: #a5f3fc;">
+                <span>SPHÈRES (32)</span>
+                <svg viewBox="0 0 24 24"><path d="M12 3C7 3 3 7 3 12C3 17 7 21 12 21C17 21 21 17 21 12C21 7 17 3 12 3M12 19C8.13 19 5 15.87 5 12C5 8.13 8.13 5 12 5C15.87 5 19 8.13 19 12C19 15.87 15.87 19 12 19Z"/></svg>
+            </button>
+            <button id="menu-profile-btn" class="menu-btn-vertical">
+                <span>PROFIL DÉTAILLÉ</span>
+                <svg viewBox="0 0 24 24"><path d="M12 4A4 4 0 0 1 16 8A4 4 0 0 1 12 12A4 4 0 0 1 8 8A4 4 0 0 1 12 4M12 14C16.42 14 20 15.79 20 18V20H4V18C4 15.79 7.58 14 12 14Z"/></svg>
+            </button>
+            <button id="menu-leaderboard-btn" class="menu-btn-vertical">
+                <span>CLASSEMENT</span>
+                <svg viewBox="0 0 24 24"><path d="M16 11V3H8V11H2V21H22V11H16M10 5H14V19H10V5M4 13H8V19H4V13M20 19H16V13H20V19Z"/></svg>
+            </button>
+            <div class="menu-subgrid">
+                <button id="menu-options-btn" class="menu-btn-vertical" style="justify-content: center; font-size: 0.75rem;">OPTIONS</button>
+                <button id="menu-admin-btn" class="menu-btn-vertical admin-btn" style="justify-content: center; font-size: 0.75rem; display: none;">ADMIN</button>
+            </div>
+            <div class="menu-subgrid">
+                <button id="menu-credits-btn" class="menu-btn-vertical" style="justify-content: center; font-size: 0.75rem; border-color: #a855f7; color: #e9d5ff;">LASAGAMES</button>
+                <button id="menu-logout-btn" class="menu-btn-vertical" style="justify-content: center; font-size: 0.75rem; border-color: rgba(255,65,95,0.4); color: #ff8fa3;">QUITTER</button>
+            </div>
         </div>
     </div>
 
@@ -1475,25 +1904,41 @@
             </div>
             <div style="display: flex; flex-direction: column; gap: 14px; margin-top: 10px;">
                 <button id="resume-btn" class="neon-btn" style="width: 100%; padding: 15px; font-size: 1.1rem;">REPRENDRE</button>
-                <button id="pause-options-btn" class="secondary-btn" style="width: 100%; justify-content: center;">QUALITÉ & OPTIONS</button>
-                <button id="pause-quit-btn" class="secondary-btn" style="width: 100%; justify-content: center; border-color: rgba(255,65,95,0.6); color: #ff8fa3;">QUITTER AU MENU</button>
+                <button id="pause-options-btn" class="menu-btn-vertical" style="width: 100%; justify-content: center;">QUALITÉ & OPTIONS</button>
+                <button id="pause-quit-btn" class="menu-btn-vertical" style="width: 100%; justify-content: center; border-color: rgba(255,65,95,0.6); color: #ff8fa3;">QUITTER AU MENU</button>
             </div>
         </div>
     </div>
 
     <!-- Modale Boutique de Sphères 3D -->
     <div id="shop-screen" class="overlay-screen hidden" style="z-index: 32;">
-        <div class="modal-card wide">
+        <div class="modal-card shop-modal">
             <div class="options-header">
-                <h2 class="options-title">BAZAAR CYBER-SPHÈRES (32)</h2>
-                <span id="shop-coins-display" class="score-label" style="color: #00e5ff;">NÉON-FLUX : 0</span>
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <h2 class="options-title">BAZAAR CYBER-SPHÈRES</h2>
+                    <span id="shop-unlocked-count" style="font-size: 0.85rem; color: rgba(255,255,255,0.65);">Collection 3D : 1 / 32 sphères débloquées</span>
+                </div>
+                <div class="shop-header-balance">
+                    <svg viewBox="0 0 24 24"><path d="M12 2L2 12L12 22L22 12L12 2Z"/></svg>
+                    <span id="shop-coins-display">0</span>
+                </div>
             </div>
-            <p style="font-size: 0.9rem; color: rgba(255,255,255,0.65); margin-bottom: 4px;">
-                Débloquez et équipez 32 sphères 3D texturées avec rotations volumétriques, particules 3D et ruban Line Renderer assorti.
-            </p>
+
+            <div class="shop-toolbar">
+                <div class="shop-filters" id="shop-filters-group">
+                    <button type="button" class="shop-filter-btn active" data-filter="all">TOUTES (32)</button>
+                    <button type="button" class="shop-filter-btn" data-filter="unlocked">DÉBLOQUÉES</button>
+                    <button type="button" class="shop-filter-btn" data-filter="locked">À DÉBLOQUER</button>
+                </div>
+                <div class="shop-search-wrap">
+                    <input id="shop-search-input" type="text" class="shop-search-input" placeholder="Rechercher une sphère...">
+                </div>
+            </div>
+
             <div id="shop-items-container" class="shop-grid"></div>
-            <div style="display: flex; justify-content: center; margin-top: 10px;">
-                <button id="close-shop-btn" class="neon-btn" style="padding: 13px 38px; font-size: 1rem;">FERMER</button>
+
+            <div style="display: flex; justify-content: center; margin-top: 6px; flex-shrink: 0;">
+                <button id="close-shop-btn" class="neon-btn" style="max-width: 280px; padding: 13px 38px; font-size: 1rem;">FERMER</button>
             </div>
         </div>
     </div>
@@ -1568,32 +2013,6 @@
                 </div>
             </div>
 
-            <div class="charts-row">
-                <div class="chart-card" style="align-items: center;">
-                    <span class="score-label" style="font-size: 0.68rem;">Indice Maîtrise</span>
-                    <div class="ring-wrap">
-                        <svg width="104" height="104" viewBox="0 0 104 104">
-                            <circle cx="52" cy="52" r="42" stroke="rgba(255,255,255,0.12)" stroke-width="9" fill="none"/>
-                            <circle id="profile-mastery-ring" cx="52" cy="52" r="42" stroke="var(--neon-color)" stroke-width="9" fill="none"
-                                    stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264"
-                                    transform="rotate(-90 52 52)" style="transition: stroke-dashoffset 0.5s ease;"/>
-                        </svg>
-                        <div class="ring-center-label">
-                            <span id="profile-mastery-pct" style="font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.15rem;">0%</span>
-                            <span style="font-size: 0.65rem; color: rgba(255,255,255,0.6);">PALIER</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="chart-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span class="score-label" style="font-size: 0.68rem;">Historique des 10 dernières parties</span>
-                        <span id="profile-chart-peak" style="font-family: 'Orbitron', sans-serif; font-size: 0.72rem; color: var(--neon-color);">MAX : 0</span>
-                    </div>
-                    <div id="profile-bar-chart" class="bar-chart-area"></div>
-                </div>
-            </div>
-
             <div style="display: flex; justify-content: center; margin-top: 4px;">
                 <button id="close-profile-btn" class="neon-btn" style="padding: 13px 38px; font-size: 1rem;">FERMER</button>
             </div>
@@ -1663,11 +2082,19 @@
         </div>
     </div>
 
-    <!-- Modale Options : Qualité & API Graphiques -->
+    <!-- Modale Options : Qualité, Post-Processing & Performances -->
     <div id="options-screen" class="overlay-screen hidden" style="z-index: 36;">
         <div class="options-panel">
             <div class="options-header">
-                <h2 class="options-title">QUALITÉ & API GRAPHIQUES</h2>
+                <h2 class="options-title">QUALITÉ, SHADERS & PERFS</h2>
+            </div>
+
+            <div>
+                <span class="option-section-label">Télémétrie & Performances</span>
+                <div class="option-row">
+                    <span class="option-name">Afficher le moniteur FPS / GPU</span>
+                    <button id="opt-perf-toggle" class="toggle-pill">OFF</button>
+                </div>
             </div>
 
             <div>
@@ -1682,12 +2109,12 @@
                 </div>
                 <div id="api-status-box" class="api-info-box">
                     <div id="api-active-label" style="font-family:'Orbitron',sans-serif; font-size:0.75rem; color:#00e5ff;">API : Canvas2D Hardware Accelerated (Desynchronized)</div>
-                    <div id="api-specs-label" style="font-size:0.8rem; color:rgba(255,255,255,0.72);">DPR : 2.0x • MSAA : Élevé • Bloom & Particules 3D : 100% • FPS : 60+</div>
+                    <div id="api-specs-label" style="font-size:0.8rem; color:rgba(255,255,255,0.72);">DPR : 2.0x • MSAA : Élevé • Bloom & Shaders : 100%</div>
                 </div>
             </div>
 
             <div>
-                <span class="option-section-label">Préréglages de Qualité 3D</span>
+                <span class="option-section-label">Post-Processing & Shaders</span>
                 <div class="option-row">
                     <span class="option-name">Niveau Graphique</span>
                     <div class="preset-group" id="opt-quality-group">
@@ -1700,6 +2127,10 @@
                 <div class="option-row">
                     <span class="option-name">Bloom & Halo Néon</span>
                     <button id="opt-bloom-toggle" class="toggle-pill active">ON</button>
+                </div>
+                <div class="option-row">
+                    <span class="option-name">Shaders Post-FX (Aberration, Warp, Scanlines)</span>
+                    <button id="opt-postfx-toggle" class="toggle-pill active">ON</button>
                 </div>
                 <div class="option-row">
                     <span class="option-name">Particules 3D & Line Renderer</span>
@@ -1748,7 +2179,7 @@
         </div>
         <div class="gameover-actions">
             <button id="restart-btn" class="neon-btn">REJOUER</button>
-            <button id="menu-btn" class="secondary-btn" style="width: 100%; margin-top: 10px;">MENU</button>
+            <button id="menu-btn" class="menu-btn-vertical" style="width: 100%; margin-top: 10px; justify-content: center;">MENU</button>
         </div>
     </div>
 </div>
@@ -1760,7 +2191,84 @@ const SUPABASE_URL = "https://kuealyhezunsheqeqjvn.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_wJ-P3Rudj67GW2Z3eg7SpA_bF5t_3EE";
 const SUPABASE_TABLE = "players";
 
-// Catalogue complet de 32 Sphères 3D Texturées
+/* Vos 4 icônes SVG personnalisées pour les boîtes de dialogue */
+const DIALOG_ICONS = {
+    error: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="#F26373"/>
+        <path d="M36 36 L64 64 M64 36 L36 64" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    </svg>`,
+    info: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="#63B8FF"/>
+        <circle cx="50" cy="31" r="5.5" fill="#FFFFFF"/>
+        <line x1="50" y1="46" x2="50" y2="71" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+    </svg>`,
+    question: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" fill="#63B8FF"/>
+        <path d="M37 39 C37 29, 63 29, 63 40 C63 48, 50 50, 50 58" fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round"/>
+        <circle cx="50" cy="71" r="5.5" fill="#FFFFFF"/>
+    </svg>`,
+    warning: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M43 13 C46 7, 54 7, 57 13 L91 74 C94 80, 90 87, 83 87 L17 87 C10 87, 6 80, 9 74 Z" fill="#FDE09A"/>
+        <line x1="50" y1="36" x2="50" y2="59" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round"/>
+        <circle cx="50" cy="73" r="5.2" fill="#FFFFFF"/>
+    </svg>`
+};
+
+/* Système de modales personnalisées remplaçant alert() et prompt() */
+class CyberDialog {
+    constructor() {
+        this.overlay = document.getElementById('custom-dialog-overlay');
+        this.iconSlot = document.getElementById('dialog-icon-slot');
+        this.titleSlot = document.getElementById('dialog-title-slot');
+        this.msgSlot = document.getElementById('dialog-message-slot');
+        this.inputSlot = document.getElementById('dialog-input-slot');
+        this.btnsSlot = document.getElementById('dialog-buttons-slot');
+    }
+
+    show({ type = 'info', title = 'INFORMATION', message = '', showInput = false, defaultValue = '', confirmText = 'OK', cancelText = null }) {
+        return new Promise((resolve) => {
+            this.iconSlot.innerHTML = DIALOG_ICONS[type] || DIALOG_ICONS.info;
+            this.titleSlot.textContent = title;
+            this.msgSlot.textContent = message;
+
+            if (showInput) {
+                this.inputSlot.style.display = 'block';
+                this.inputSlot.value = defaultValue;
+            } else {
+                this.inputSlot.style.display = 'none';
+            }
+
+            this.btnsSlot.innerHTML = '';
+
+            const close = (val) => {
+                this.overlay.classList.add('hidden');
+                resolve(val);
+            };
+
+            if (cancelText) {
+                const cancelBtn = document.createElement('button');
+                cancelBtn.type = 'button';
+                cancelBtn.className = 'dialog-btn cancel';
+                cancelBtn.textContent = cancelText;
+                cancelBtn.onclick = () => close(null);
+                this.btnsSlot.appendChild(cancelBtn);
+            }
+
+            const confirmBtn = document.createElement('button');
+            confirmBtn.type = 'button';
+            confirmBtn.className = 'dialog-btn confirm';
+            confirmBtn.textContent = confirmText;
+            confirmBtn.onclick = () => close(showInput ? this.inputSlot.value : true);
+            this.btnsSlot.appendChild(confirmBtn);
+
+            this.overlay.classList.remove('hidden');
+            if (showInput) {
+                setTimeout(() => this.inputSlot.focus(), 50);
+            }
+        });
+    }
+}
+
 const BALL_SKINS = [
     { id: 'default', name: 'Sphère Cyber Cyan', desc: 'Méridiens néon cyan haute vitesse.', price: 0, pattern: 'meridians', colorStart: '#e0ffff', colorMid: '#00e5ff', colorEnd: '#0044aa', stripeColor: '#ffffff' },
     { id: 'gold', name: 'Sphère Étoile Solaire', desc: 'Globe d’or pur à bandes équatoriales.', price: 50, pattern: 'bands', colorStart: '#fffbeb', colorMid: '#ffd700', colorEnd: '#b45309', stripeColor: '#ffffff' },
@@ -1796,28 +2304,22 @@ const BALL_SKINS = [
     { id: 'lasagames', name: 'Sphère Légendaire Lasagames', desc: 'Édition collector prismatique du créateur.', price: 3000, pattern: 'checker3d', colorStart: '#ffffff', colorMid: '#00e5ff', colorEnd: '#7928ca', stripeColor: '#ffd700' }
 ];
 
-// Rendu 3D d'une sphère texturée avec rotation longitudinale (avance) et latitudinale (virage)
 function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enableBloom = true) {
     ctx.save();
-
-    // Ombre portée au sol sous la sphère
     ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
     ctx.beginPath();
     ctx.ellipse(0, radius * 0.94, radius * 0.88, radius * 0.25, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Halo lumineux externe
     if (enableBloom) {
         ctx.shadowColor = skinConfig.colorMid;
         ctx.shadowBlur = radius * 0.55;
     }
 
-    // Découpe circulaire de la sphère
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
     ctx.clip();
 
-    // Base sphérique avec éclairage 3D décalé (haut-gauche)
     const sphereGrad = ctx.createRadialGradient(
         -radius * 0.32, -radius * 0.35, radius * 0.08,
         0, 0, radius * 1.05
@@ -1830,7 +2332,6 @@ function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enab
     ctx.fillStyle = sphereGrad;
     ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.shadowBlur = 0;
-
     ctx.rotate(yawAngle * 0.35);
 
     const pattern = skinConfig.pattern || 'meridians';
@@ -1906,8 +2407,8 @@ function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enab
         ctx.lineWidth = Math.max(2, radius * 0.09);
         for (let s = 0; s < 3; s++) {
             ctx.beginPath();
-            for (let step = 0; step <= 24; step++) {
-                const t = step / 24;
+            for (let step = 0; step <= 20; step++) {
+                const t = step / 20;
                 const y = (t * 2 - 1) * radius;
                 const sliceR = Math.sqrt(Math.max(0, radius * radius - y * y));
                 const angle = rollAngle + t * Math.PI * 2.5 + (s * Math.PI * 2) / 3;
@@ -1965,7 +2466,6 @@ function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enab
     }
 
     ctx.globalAlpha = 1;
-
     const rimShadow = ctx.createRadialGradient(
         -radius * 0.25, -radius * 0.25, radius * 0.45,
         0, 0, radius
@@ -1994,7 +2494,6 @@ function draw3DSphere(ctx, radius, skinConfig, rollAngle = 0, yawAngle = 0, enab
     ctx.beginPath();
     ctx.arc(0, 0, radius - ctx.lineWidth * 0.5, 0, Math.PI * 2);
     ctx.stroke();
-
     ctx.restore();
 }
 
@@ -2152,7 +2651,7 @@ class DatabaseManager {
 
         if (this.isReady && this.supabase) {
             this.supabase.from(this.tableName)
-                .update({ best_score: newBest, games_played: newGames, coins: newCoins })
+                .update({ best_score: newBest, games_played: newGames, coins: newCoins, total_score: newTotal, recent_scores: updatedHistory })
                 .eq('id', player.id)
                 .then(() => { this.fetchLeaderboard().catch(() => {}); })
                 .catch(() => {});
@@ -2364,54 +2863,62 @@ class SoundEngine {
 const QUALITY_CONFIGS = {
     low: {
         dprCap: 1.0,
-        roadSteps: 36,
+        roadSteps: 34,
         bloom: false,
+        postFx: false,
         particleMultiplier: 0.35,
         trailPoints: 10,
         smoothing: 'low',
-        label: 'DPR : 1.0x • MSAA : Désactivé • Segments : 36 • Mode Rapide'
+        gpuLoadBase: 14,
+        label: 'DPR : 1.0x • Segments : 34 • Mode Ultra-Fluide'
     },
     medium: {
         dprCap: 1.35,
-        roadSteps: 48,
+        roadSteps: 46,
         bloom: true,
+        postFx: true,
         particleMultiplier: 0.7,
         trailPoints: 16,
         smoothing: 'medium',
-        label: 'DPR : 1.35x • MSAA : Moyen • Segments : 48 • Équilibré'
+        gpuLoadBase: 28,
+        label: 'DPR : 1.35x • Segments : 46 • Post-FX Équilibré'
     },
     high: {
         dprCap: 2.0,
-        roadSteps: 62,
+        roadSteps: 58,
         bloom: true,
+        postFx: true,
         particleMultiplier: 1.0,
-        trailPoints: 24,
+        trailPoints: 22,
         smoothing: 'high',
-        label: 'DPR : 2.0x • MSAA : Élevé • Bloom & Particules 3D : 100%'
+        gpuLoadBase: 46,
+        label: 'DPR : 2.0x • MSAA : Élevé • Bloom & Shaders : 100%'
     },
     ultra: {
         dprCap: 2.5,
-        roadSteps: 76,
+        roadSteps: 72,
         bloom: true,
-        particleMultiplier: 1.5,
-        trailPoints: 34,
+        postFx: true,
+        particleMultiplier: 1.4,
+        trailPoints: 30,
         smoothing: 'high',
-        label: 'DPR : 2.5x 4K • MSAA : Ultra • Bloom Max & 76 Segments 3D'
+        gpuLoadBase: 68,
+        label: 'DPR : 2.5x 4K • MSAA : Ultra • Shaders & 72 Segments 3D'
     }
 };
 
 const API_CONFIGS = {
     canvas2d_hw: {
         title: 'API : Canvas2D Hardware Accelerated (Desynchronized)',
-        desynchronized: true
+        tag: 'C2D-HW'
     },
     webgl2_hybrid: {
         title: 'API : WebGL2 Hybrid Shader Pipeline (Post-FX)',
-        desynchronized: true
+        tag: 'GL2-HYB'
     },
     low_latency: {
         title: 'API : Direct Compositor Low-Latency (120Hz Ready)',
-        desynchronized: true
+        tag: 'LOW-LAT'
     }
 };
 
@@ -2429,11 +2936,20 @@ class NeonRushGame {
         this.quality = 'high';
         this.graphicsApi = 'canvas2d_hw';
         this.bloomEnabled = true;
+        this.postFxEnabled = true;
         this.particlesEnabled = true;
         this.shakeEnabled = true;
+        this.perfMonitorEnabled = false;
         this.shakeTimer = 0;
+        this.chromaticPulse = 0;
         this.currentUser = null;
         this.lastTime = performance.now();
+
+        /* Variables Télémétrie FPS / GPU */
+        this.frameCount = 0;
+        this.fpsTimer = 0;
+        this.currentFps = 60;
+        this.currentFrameMs = 16.6;
 
         this.bossGodMode = false;
         this.bossDoubleScore = false;
@@ -2458,12 +2974,20 @@ class NeonRushGame {
 
         this.obstacles = [];
         this.particles = [];
+        this.speedLines = Array.from({ length: 28 }, () => ({
+            angle: Math.random() * Math.PI * 2,
+            dist: 0.25 + Math.random() * 0.75,
+            speed: 0.8 + Math.random() * 1.4,
+            len: 20 + Math.random() * 45
+        }));
+
         this.roadDistance = 0;
         this.spawnTimer = 0;
         this.obstacleCounter = 0;
         this.baseSpeed = 24;
         this.currentSpeed = this.baseSpeed;
 
+        this.vignetteGrad = null;
         this.resize();
         window.addEventListener('resize', () => this.resize());
     }
@@ -2483,17 +3007,22 @@ class NeonRushGame {
         this.ctx.imageSmoothingEnabled = this.quality !== 'low';
         this.ctx.imageSmoothingQuality = qCfg.smoothing;
         this.fov = Math.max(260, Math.min(this.width, this.height) * 0.56);
+
+        /* Pré-calcul de la vignette cinématique (optimisation zéro allocation en boucle) */
+        const maxR = Math.hypot(this.width * 0.5, this.height * 0.5);
+        this.vignetteGrad = this.ctx.createRadialGradient(
+            this.width * 0.5, this.height * 0.5, maxR * 0.48,
+            this.width * 0.5, this.height * 0.5, maxR
+        );
+        this.vignetteGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        this.vignetteGrad.addColorStop(1, 'rgba(0, 2, 10, 0.62)');
     }
 
-    // 1. Recodage complet de la génération du chemin de la route (suppression des murs et transitions brutales)
     getTrackProfile(worldDist) {
         const cycleLen = 280;
         const d = ((worldDist % cycleLen) + cycleLen) % cycleLen;
-        
-        // Utilisation de fonctions trigonométriques douces et continues (Spline/Harmoniques lissées)
         const baseElevation = Math.sin(worldDist * 0.025) * 3.2 + Math.cos(worldDist * 0.012) * 1.8;
         
-        // Looping 360° progressif sans cassure géométrique
         const loopStart = 160;
         const loopLen = 75;
         let loopElevation = 0;
@@ -2503,7 +3032,6 @@ class NeonRushGame {
         if (d >= loopStart && d <= loopStart + loopLen) {
             inLoop = true;
             const t = (d - loopStart) / loopLen;
-            // Enveloppe d'adoucissement en cloche pour l'entrée et la sortie du looping
             const smoothEnvelope = Math.sin(t * Math.PI);
             const theta = t * Math.PI * 2;
             const loopRadius = 6.8;
@@ -2513,8 +3041,7 @@ class NeonRushGame {
             rollAngle = Math.sin(worldDist * 0.02) * 0.12;
         }
 
-        const y = baseElevation + loopElevation;
-        return { y, rollAngle, inLoop };
+        return { y: baseElevation + loopElevation, rollAngle, inLoop };
     }
 
     getCurveOffset(z) {
@@ -2554,6 +3081,7 @@ class NeonRushGame {
     switchLane() {
         if (this.state !== 'PLAYING') return;
         this.targetLane = this.targetLane === -1 ? 1 : -1;
+        this.chromaticPulse = 1.0;
         this.sound.playSwitch(this.targetLane);
     }
 
@@ -2571,6 +3099,7 @@ class NeonRushGame {
         this.spawnTimer = 0.2;
         this.obstacleCounter = 0;
         this.roadAppearProgress = 0.15;
+        this.chromaticPulse = 0.6;
 
         const bossBadgeHud = document.getElementById('hud-boss-status');
         if (bossBadgeHud) {
@@ -2592,17 +3121,31 @@ class NeonRushGame {
         this.particles = [];
         this.lineTrail = [];
         this.sphereParticles3D = [];
+        this.updateScoreHUD();
     }
 
     updateScoreHUD() {
         document.getElementById('current-score').textContent = this.score;
         document.getElementById('best-score-hud').textContent = `RECORD : ${this.bestScore}`;
         document.getElementById('menu-best-score').textContent = this.bestScore;
+        
         if (this.currentUser) {
             const coins = this.currentUser.coins || 0;
+            const games = this.currentUser.gamesPlayed || 0;
+            const best = this.currentUser.bestScore || 0;
+            const total = Math.max(best, Number(this.currentUser.totalScore || 0));
+            const avg = games > 0 ? Math.round(total / games) : best;
+
             document.getElementById('hud-coins').textContent = `NÉON-FLUX : ${coins}`;
             const menuFluxEl = document.getElementById('menu-flux-score');
             if (menuFluxEl) menuFluxEl.textContent = `${coins}`;
+
+            const statGames = document.getElementById('menu-stat-games');
+            const statAvg = document.getElementById('menu-stat-avg');
+            const statTotal = document.getElementById('menu-stat-total');
+            if (statGames) statGames.textContent = games;
+            if (statAvg) statAvg.textContent = avg;
+            if (statTotal) statTotal.textContent = total;
         }
     }
 
@@ -2627,7 +3170,7 @@ class NeonRushGame {
         if (!this.particlesEnabled || this.state === 'GAMEOVER') return;
         const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
         this.sphereParticleTimer -= dt;
-        const interval = Math.max(0.012, 0.025 / qCfg.particleMultiplier);
+        const interval = Math.max(0.014, 0.028 / qCfg.particleMultiplier);
 
         if (this.sphereParticleTimer <= 0) {
             this.sphereParticleTimer = interval;
@@ -2645,8 +3188,7 @@ class NeonRushGame {
                     size3D: 0.08 + Math.random() * 0.09,
                     life: 1.0,
                     decay: 1.8 + Math.random() * 1.1,
-                    color: Math.random() < 0.5 ? skinConfig.colorMid : skinConfig.colorStart,
-                    shape: Math.random() < 0.5 ? 'diamond' : 'orb'
+                    color: Math.random() < 0.5 ? skinConfig.colorMid : skinConfig.colorStart
                 });
             }
         }
@@ -2677,6 +3219,7 @@ class NeonRushGame {
 
     async triggerGameOver() {
         this.state = 'GAMEOVER';
+        this.chromaticPulse = 1.8;
         this.sound.playCrash();
         if (this.shakeEnabled) this.shakeTimer = 0.45;
         const crashColor = this.isBossActive() ? '#00e5ff' : `hsl(${this.hue}, 100%, 60%)`;
@@ -2698,12 +3241,43 @@ class NeonRushGame {
         }
     }
 
+    updateTelemetry(dt) {
+        if (!this.perfMonitorEnabled) return;
+        this.frameCount++;
+        this.fpsTimer += dt;
+        if (this.fpsTimer >= 0.35) {
+            this.currentFps = Math.min(240, Math.round(this.frameCount / this.fpsTimer));
+            this.currentFrameMs = (1000 / Math.max(1, this.currentFps)).toFixed(1);
+            this.frameCount = 0;
+            this.fpsTimer = 0;
+
+            const qCfg = QUALITY_CONFIGS[this.quality] || QUALITY_CONFIGS.high;
+            const apiCfg = API_CONFIGS[this.graphicsApi] || API_CONFIGS.canvas2d_hw;
+            const activeEntities = this.obstacles.length + this.particles.length + this.sphereParticles3D.length + this.lineTrail.length;
+            const gpuLoad = Math.min(99, Math.round(qCfg.gpuLoadBase + activeEntities * 0.28 + (this.postFxEnabled ? 11 : 0) + (this.bloomEnabled ? 9 : 0)));
+            const memMb = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : (26 + Math.round(activeEntities * 0.08));
+
+            document.getElementById('perf-api-tag').textContent = apiCfg.tag;
+            document.getElementById('perf-fps').textContent = `${this.currentFps} FPS (${this.currentFrameMs}ms)`;
+            document.getElementById('perf-fps').style.color = this.currentFps >= 50 ? '#34d399' : (this.currentFps >= 30 ? '#fbbf24' : '#f87171');
+            document.getElementById('perf-gpu').textContent = `${gpuLoad}%`;
+            const gpuBar = document.getElementById('perf-gpu-bar');
+            gpuBar.style.width = `${gpuLoad}%`;
+            gpuBar.style.background = gpuLoad < 60 ? '#00e5ff' : (gpuLoad < 85 ? '#fbbf24' : '#ef4444');
+            document.getElementById('perf-mem').textContent = `${memMb} MB`;
+            document.getElementById('perf-entities').textContent = `${activeEntities} / ${qCfg.roadSteps}`;
+            document.getElementById('perf-postfx').textContent = this.postFxEnabled ? 'SHADERS ON' : 'OFF';
+        }
+    }
+
     update(dt) {
+        this.updateTelemetry(dt);
         this.elapsed += dt;
         const beat = this.sound.getBeatIntensity();
         this.hue = ((Number(this.hue) || 190) + dt * (5.5 + beat * 18)) % 360;
         document.documentElement.style.setProperty('--primary-hue', Math.round(this.hue));
 
+        if (this.chromaticPulse > 0) this.chromaticPulse = Math.max(0, this.chromaticPulse - dt * 3.8);
         if (this.state === 'PAUSED') return;
 
         if (this.roadAppearProgress < 1) this.roadAppearProgress = Math.min(1, this.roadAppearProgress + dt * 1.8);
@@ -2830,6 +3404,7 @@ class NeonRushGame {
             if (this.state === 'PLAYING' && !isAirborneAbove && Math.abs(obs.z - this.playerZ) < 0.72 && Math.abs(obs.x - this.playerX) < hitRadiusX) {
                 if (this.isBossActive() && this.bossGodMode) {
                     this.sound.playBossSmash();
+                    this.chromaticPulse = 1.2;
                     if (this.shakeEnabled) this.shakeTimer = 0.14;
                     this.spawnParticles(obs.x, 0.7, obs.z, '#00e5ff', 26);
                     const gain = this.bossDoubleScore ? 2 : 1;
@@ -2859,6 +3434,20 @@ class NeonRushGame {
     drawSkyAndBackground(ctx) {
         ctx.fillStyle = '#000000';
         ctx.fillRect(0, 0, this.width, this.height);
+
+        /* Shader Horizon Glow atmosphérique */
+        if (this.postFxEnabled) {
+            const horizonY = this.height * 0.42;
+            const glowGrad = ctx.createRadialGradient(
+                this.width * 0.5, horizonY, 10,
+                this.width * 0.5, horizonY, this.width * 0.55
+            );
+            glowGrad.addColorStop(0, `hsla(${this.hue}, 100%, 50%, 0.16)`);
+            glowGrad.addColorStop(0.5, `hsla(${(this.hue + 60) % 360}, 90%, 35%, 0.06)`);
+            glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, this.width, this.height * 0.75);
+        }
     }
 
     drawRoad(ctx) {
@@ -2960,22 +3549,6 @@ class NeonRushGame {
                 ctx.fill();
             }
 
-            if (Math.abs(stripeIdx) % 4 === 0 && i < totalSteps * 0.7) {
-                const zMid = (z1 + z2) * 0.5;
-                for (const laneX of [-this.laneOffset, this.laneOffset]) {
-                    const tip = this.project(laneX, 0.015, z2);
-                    const wingL = this.project(laneX - 0.36, 0.015, zMid);
-                    const wingR = this.project(laneX + 0.36, 0.015, zMid);
-                    ctx.strokeStyle = `hsla(${activeHue}, 100%, 72%, ${0.44 * fog})`;
-                    ctx.lineWidth = Math.max(1.2, 2.6 * (1 - i / totalSteps));
-                    ctx.beginPath();
-                    ctx.moveTo(wingL.x, wingL.y);
-                    ctx.lineTo(tip.x, tip.y);
-                    ctx.lineTo(wingR.x, wingR.y);
-                    ctx.stroke();
-                }
-            }
-
             const curbColor = isAlt
                 ? `hsla(${activeHue}, 100%, 62%, ${0.95 * fog})`
                 : `rgba(10, 14, 26, ${0.95 * fog})`;
@@ -2994,15 +3567,6 @@ class NeonRushGame {
             ctx.closePath();
             ctx.fill();
 
-            ctx.fillStyle = `hsla(${activeHue}, 100%, 45%, ${0.78 * fog})`;
-            ctx.beginPath();
-            ctx.moveTo(p1L.x, p1L.y);
-            ctx.lineTo(g1L_in.x, g1L_in.y);
-            ctx.lineTo(g2L_in.x, g2L_in.y);
-            ctx.lineTo(p2L.x, p2L.y);
-            ctx.closePath();
-            ctx.fill();
-
             const g1R_in = this.project(this.roadHalfWidth, curbHeight, z1);
             const g1R_out = this.project(this.roadHalfWidth + curbWidth, curbHeight, z1);
             const g2R_in = this.project(this.roadHalfWidth, curbHeight, z2);
@@ -3014,15 +3578,6 @@ class NeonRushGame {
             ctx.lineTo(g1R_out.x, g1R_out.y);
             ctx.lineTo(g2R_out.x, g2R_out.y);
             ctx.lineTo(g2R_in.x, g2R_in.y);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = `hsla(${activeHue}, 100%, 45%, ${0.78 * fog})`;
-            ctx.beginPath();
-            ctx.moveTo(p1R.x, p1R.y);
-            ctx.lineTo(g1R_in.x, g1R_in.y);
-            ctx.lineTo(g2R_in.x, g2R_in.y);
-            ctx.lineTo(p2R.x, p2R.y);
             ctx.closePath();
             ctx.fill();
 
@@ -3052,7 +3607,7 @@ class NeonRushGame {
             ctx.fill();
         }
 
-        const renderPrism = (cx, cy, cz, halfW, h, depth, prismHue, alphaMult, styleMode, spin = 0) => {
+        const renderPrism = (cx, cy, cz, halfW, h, depth, prismHue, alphaMult, spin = 0) => {
             const cosS = Math.cos(spin);
             const sinS = Math.sin(spin);
             const rotPt = (lx, lz) => ({
@@ -3103,47 +3658,10 @@ class NeonRushGame {
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = `rgba(255, 255, 255, ${0.78 * a})`;
-            ctx.lineWidth = 1.6;
-
-            if (styleMode === 'shifter') {
-                for (const r of [0.35, 0.65]) {
-                    const lx = baseFL.x + (apexL.x - baseFL.x) * r;
-                    const ly = baseFL.y + (apexL.y - baseFL.y) * r;
-                    const rx = baseFR.x + (apexR.x - baseFR.x) * r;
-                    const ry = baseFR.y + (apexR.y - baseFR.y) * r;
-                    ctx.beginPath();
-                    ctx.moveTo(lx, ly);
-                    ctx.lineTo(rx, ry);
-                    ctx.stroke();
-                }
-            } else if (styleMode === 'jumper') {
-                const midBaseX = (baseFL.x + baseFR.x) * 0.5;
-                const midBaseY = (baseFL.y + baseFR.y) * 0.5;
-                const midTopX = (apexL.x + apexR.x) * 0.5;
-                const midTopY = (apexL.y + apexR.y) * 0.5;
-                ctx.beginPath();
-                ctx.moveTo(midBaseX, midBaseY);
-                ctx.lineTo(midTopX, midTopY);
-                ctx.stroke();
-            } else if (styleMode === 'pulser' || styleMode === 'sway') {
-                const cx2d = (baseFL.x + baseFR.x + apexL.x + apexR.x) * 0.25;
-                const cy2d = (baseFL.y + baseFR.y + apexL.y + apexR.y) * 0.25;
-                ctx.beginPath();
-                ctx.moveTo((baseFL.x + cx2d) * 0.5, (baseFL.y + cy2d) * 0.5);
-                ctx.lineTo((baseFR.x + cx2d) * 0.5, (baseFR.y + cy2d) * 0.5);
-                ctx.lineTo((apexL.x + apexR.x) * 0.5, (apexL.y + apexR.y + cy2d) * 0.33);
-                ctx.closePath();
-                ctx.stroke();
-            } else if (styleMode === 'spinner') {
-                ctx.beginPath();
-                ctx.moveTo(baseFL.x, baseFL.y);
-                ctx.lineTo(apexR.x, apexR.y);
-                ctx.moveTo(baseFR.x, baseFR.y);
-                ctx.lineTo(apexL.x, apexL.y);
-                ctx.stroke();
+            if (this.bloomEnabled && obs.z < 28) {
+                ctx.shadowColor = `hsl(${prismHue}, 100%, 60%)`;
+                ctx.shadowBlur = 12;
             }
-
             ctx.strokeStyle = `hsla(${prismHue}, 100%, 86%, ${a})`;
             ctx.lineWidth = 2.4;
             ctx.beginPath();
@@ -3153,31 +3671,31 @@ class NeonRushGame {
             ctx.lineTo(apexL.x, apexL.y);
             ctx.closePath();
             ctx.stroke();
+            ctx.shadowBlur = 0;
 
             return { apexY: apexL.y, baseY: baseFL.y, widthPx: Math.abs(baseFR.x - baseFL.x), centerX: (baseFL.x + baseFR.x) * 0.5 };
         };
 
         let metrics = null;
-
         if (obs.type === 'twin_prism') {
-            renderPrism(obs.x - 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 'pulser', 0);
-            metrics = renderPrism(obs.x + 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 'pulser', 0);
+            renderPrism(obs.x - 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 0);
+            metrics = renderPrism(obs.x + 0.38 * s, y0, obs.z, 0.42 * s, 1.38 * s, 0.32 * s, 320, 1.0, 0);
         } else if (obs.type === 'pulser') {
             const pulse = 1 + Math.sin(obs.phase * 1.6) * 0.24;
-            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s * pulse, 1.5 * s * pulse, 0.35 * s, 285, 1.0, 'pulser', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s * pulse, 1.5 * s * pulse, 0.35 * s, 285, 1.0, 0);
         } else if (obs.type === 'phantom') {
             const ghostAlpha = 0.25 + 0.75 * Math.abs(Math.sin(obs.phase * 1.4));
-            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.52 * s, 0.35 * s, 185, ghostAlpha, 'sway', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.52 * s, 0.35 * s, 185, ghostAlpha, 0);
         } else if (obs.type === 'spinner') {
-            metrics = renderPrism(obs.x, y0, obs.z, 0.74 * s, 1.55 * s, 0.38 * s, 25, 1.0, 'spinner', obs.spinAngle);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.74 * s, 1.55 * s, 0.38 * s, 25, 1.0, obs.spinAngle);
         } else if (obs.type === 'jumper') {
-            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.45 * s, 0.35 * s, 135, 1.0, 'jumper', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.45 * s, 0.35 * s, 135, 1.0, 0);
         } else if (obs.type === 'shifter') {
-            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, 45, 1.0, 'shifter', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, 45, 1.0, 0);
         } else if (obs.type === 'sway') {
-            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.48 * s, 0.35 * s, 210, 1.0, 'sway', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.7 * s, 1.48 * s, 0.35 * s, 210, 1.0, 0);
         } else {
-            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, safeHue, 1.0, 'pyramid', 0);
+            metrics = renderPrism(obs.x, y0, obs.z, 0.72 * s, 1.5 * s, 0.35 * s, safeHue, 1.0, 0);
         }
 
         if (metrics && obs.type !== 'twin_prism') {
@@ -3195,7 +3713,6 @@ class NeonRushGame {
 
     drawLineRendererTrail(ctx, skinConfig) {
         if (!this.particlesEnabled || this.lineTrail.length < 2) return;
-
         ctx.save();
         for (let i = 0; i < this.lineTrail.length - 1; i++) {
             const curr = this.lineTrail[i];
@@ -3223,28 +3740,12 @@ class NeonRushGame {
             ctx.lineTo(p2L.x, p2L.y);
             ctx.closePath();
             ctx.fill();
-
-            const c1L = this.project(curr.x - halfW1 * 0.42, curr.y + 0.01, curr.z);
-            const c1R = this.project(curr.x + halfW1 * 0.42, curr.y + 0.01, curr.z);
-            const c2L = this.project(next.x - halfW2 * 0.42, next.y + 0.01, next.z);
-            const c2R = this.project(next.x + halfW2 * 0.42, next.y + 0.01, next.z);
-
-            ctx.fillStyle = skinConfig.colorStart;
-            ctx.globalAlpha = alpha * 0.85;
-            ctx.beginPath();
-            ctx.moveTo(c1L.x, c1L.y);
-            ctx.lineTo(c1R.x, c1R.y);
-            ctx.lineTo(c2R.x, c2R.y);
-            ctx.lineTo(c2L.x, c2L.y);
-            ctx.closePath();
-            ctx.fill();
         }
         ctx.restore();
     }
 
     drawSphere3DParticles(ctx) {
         if (!this.particlesEnabled || this.sphereParticles3D.length === 0) return;
-
         ctx.save();
         for (const sp of this.sphereParticles3D) {
             if (sp.z < 0.45) continue;
@@ -3252,27 +3753,15 @@ class NeonRushGame {
             const r = Math.max(2, proj.scale * sp.size3D * sp.life);
             ctx.globalAlpha = Math.max(0, sp.life * 0.9);
             ctx.fillStyle = sp.color;
-
             if (this.bloomEnabled && this.quality !== 'low') {
                 ctx.shadowColor = sp.color;
                 ctx.shadowBlur = r * 2;
             } else {
                 ctx.shadowBlur = 0;
             }
-
-            if (sp.shape === 'diamond') {
-                ctx.beginPath();
-                ctx.moveTo(proj.x, proj.y - r * 1.3);
-                ctx.lineTo(proj.x + r * 1.1, proj.y);
-                ctx.lineTo(proj.x, proj.y + r * 1.3);
-                ctx.lineTo(proj.x - r * 1.1, proj.y);
-                ctx.closePath();
-                ctx.fill();
-            } else {
-                ctx.beginPath();
-                ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
-                ctx.fill();
-            }
+            ctx.beginPath();
+            ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
+            ctx.fill();
         }
         ctx.restore();
     }
@@ -3298,6 +3787,68 @@ class NeonRushGame {
         ctx.restore();
     }
 
+    /* Pipeline Post-Processing Shaders (Hyperdrive Warp Lines, Bloom Additif, Aberration Chromatique, Scanlines, Vignette) */
+    drawPostProcessing(ctx) {
+        if (!this.postFxEnabled) return;
+        ctx.save();
+
+        /* 1. Hyperdrive Warp Lines en périphérie selon la vitesse */
+        if (this.state === 'PLAYING') {
+            const cx = this.width * 0.5;
+            const cy = this.height * 0.42;
+            const maxR = Math.hypot(cx, cy);
+            const speedFactor = Math.min(1, (this.currentSpeed - this.baseSpeed) / 25 + 0.35);
+
+            ctx.strokeStyle = `hsla(${this.hue}, 100%, 75%, ${0.14 * speedFactor})`;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i < this.speedLines.length; i++) {
+                const sl = this.speedLines[i];
+                const prog = ((this.elapsed * sl.speed + sl.dist) % 1);
+                const r1 = maxR * (0.48 + prog * 0.52);
+                const r2 = r1 + sl.len * speedFactor;
+                const cosA = Math.cos(sl.angle);
+                const sinA = Math.sin(sl.angle);
+                ctx.moveTo(cx + cosA * r1, cy + sinA * r1);
+                ctx.lineTo(cx + cosA * r2, cy + sinA * r2);
+            }
+            ctx.stroke();
+        }
+
+        /* 2. Aberration Chromatique latérale (Changement de voie / Impact) */
+        if (this.chromaticPulse > 0.02) {
+            const shift = this.chromaticPulse * 14;
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = `rgba(255, 0, 90, ${0.14 * this.chromaticPulse})`;
+            ctx.fillRect(0, 0, shift, this.height);
+            ctx.fillStyle = `rgba(0, 235, 255, ${0.14 * this.chromaticPulse})`;
+            ctx.fillRect(this.width - shift, 0, shift, this.height);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        /* 3. Bloom Screen Glow subtil */
+        if (this.bloomEnabled) {
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = `hsla(${this.hue}, 100%, 50%, 0.035)`;
+            ctx.fillRect(0, 0, this.width, this.height);
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        /* 4. Scanlines Cyber-Arcade subtiles */
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.14)';
+        for (let y = 0; y < this.height; y += 4) {
+            ctx.fillRect(0, y, this.width, 1);
+        }
+
+        /* 5. Vignette Cinématique pré-calculée */
+        if (this.vignetteGrad) {
+            ctx.fillStyle = this.vignetteGrad;
+            ctx.fillRect(0, 0, this.width, this.height);
+        }
+
+        ctx.restore();
+    }
+
     draw() {
         const ctx = this.ctx;
         ctx.save();
@@ -3309,12 +3860,18 @@ class NeonRushGame {
         this.drawSkyAndBackground(ctx);
         this.drawRoad(ctx);
 
-        const sortedObstacles = [...this.obstacles].sort((a, b) => b.z - a.z);
-        for (const obs of sortedObstacles) if (obs.z >= this.playerZ) this.drawObstacle(ctx, obs);
+        /* Tri en place optimisé sans copie de tableau */
+        this.obstacles.sort((a, b) => b.z - a.z);
+        for (let i = 0; i < this.obstacles.length; i++) {
+            if (this.obstacles[i].z >= this.playerZ) this.drawObstacle(ctx, this.obstacles[i]);
+        }
         this.drawPlayer(ctx);
-        for (const obs of sortedObstacles) if (obs.z < this.playerZ) this.drawObstacle(ctx, obs);
+        for (let i = 0; i < this.obstacles.length; i++) {
+            if (this.obstacles[i].z < this.playerZ) this.drawObstacle(ctx, this.obstacles[i]);
+        }
 
-        for (const p of this.particles) {
+        for (let i = 0; i < this.particles.length; i++) {
+            const p = this.particles[i];
             if (p.z < 0.5) continue;
             const proj = this.project(p.x, Math.max(0, p.y), p.z);
             ctx.fillStyle = p.color;
@@ -3323,6 +3880,9 @@ class NeonRushGame {
         }
         ctx.globalAlpha = 1;
         ctx.restore();
+
+        /* Application du Post-Processing Shaders */
+        this.drawPostProcessing(ctx);
     }
 
     loop(timestamp) {
@@ -3339,6 +3899,7 @@ class NeonRushGame {
 
 window.onload = function () {
     const canvas = document.getElementById('gameCanvas');
+    const dialog = new CyberDialog();
     const sound = new SoundEngine();
     const db = new DatabaseManager();
     const game = new NeonRushGame(canvas, sound, db);
@@ -3356,7 +3917,6 @@ window.onload = function () {
     const authTabsContainer = document.getElementById('auth-tabs-container');
     const authForm = document.getElementById('auth-form');
     const usernameGroup = document.getElementById('username-group');
-    const authUsername = document.getElementById('auth-username');
     const authPassword = document.getElementById('auth-password');
     const authError = document.getElementById('auth-error');
     const authSubmitBtn = document.getElementById('auth-submit-btn');
@@ -3371,10 +3931,14 @@ window.onload = function () {
     const leaderboardScreen = document.getElementById('leaderboard-screen');
     const adminScreen = document.getElementById('admin-screen');
     const shopScreen = document.getElementById('shop-screen');
+    const perfMonitorEl = document.getElementById('perf-monitor');
 
     let authMode = 'login';
     let rememberedUserKey = localStorage.getItem('neon_rush_session');
     let shopAnimId = null;
+    let shopFilter = 'all';
+    let shopSearchQuery = '';
+    let visibleShopSkins = [...BALL_SKINS];
 
     const AVATAR_PRESETS = [
         `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#071324"/><polygon points="32,10 54,50 10,50" fill="none" stroke="#00e5ff" stroke-width="4"/><circle cx="32" cy="36" r="6" fill="#ffffff"/></svg>`,
@@ -3424,6 +3988,11 @@ window.onload = function () {
         const newBio = document.getElementById('profile-bio-input').value.trim();
         game.currentUser = await db.updatePlayerCustomization(game.currentUser, { bio: newBio });
         openProfile(game.currentUser);
+        await dialog.show({
+            type: 'info',
+            title: 'BIO MISE À JOUR',
+            message: 'Votre description de profil a bien été enregistrée.'
+        });
     });
 
     function setAuthMode(mode) {
@@ -3480,7 +4049,7 @@ window.onload = function () {
             if (rememberedUserKey) {
                 player = await db.loginAccount(rememberedUserKey, pass);
             } else {
-                const user = authUsername.value;
+                const user = document.getElementById('auth-username').value;
                 player = authMode === 'login' ? await db.loginAccount(user, pass) : await db.registerAccount(user, pass);
             }
             enterMainMenu(player);
@@ -3603,7 +4172,11 @@ window.onload = function () {
         if (lasa) {
             openProfile(lasa);
         } else {
-            alert("Jeu créé par Lasagames !");
+            await dialog.show({
+                type: 'info',
+                title: 'CRÉATEUR DU JEU',
+                message: 'Neon Rush a été développé avec passion par Lasagames !'
+            });
         }
     });
 
@@ -3620,14 +4193,14 @@ window.onload = function () {
         function animateShopSpheres() {
             if (shopScreen.classList.contains('hidden')) return;
             angle += 0.045;
-            for (const skin of BALL_SKINS) {
+            for (const skin of visibleShopSkins) {
                 const miniCanvas = document.getElementById(`shop-canvas-${skin.id}`);
                 if (miniCanvas) {
                     const mCtx = miniCanvas.getContext('2d');
-                    mCtx.clearRect(0, 0, 52, 52);
+                    mCtx.clearRect(0, 0, 72, 72);
                     mCtx.save();
-                    mCtx.translate(26, 26);
-                    draw3DSphere(mCtx, 21, skin, angle, 0.25, game.bloomEnabled);
+                    mCtx.translate(36, 36);
+                    draw3DSphere(mCtx, 28, skin, angle, 0.25, game.bloomEnabled);
                     mCtx.restore();
                 }
             }
@@ -3643,24 +4216,66 @@ window.onload = function () {
         const userCoins = Number(game.currentUser?.coins || 0);
         const unlockedSkins = game.currentUser?.unlockedSkins || ['default'];
 
-        document.getElementById('shop-coins-display').textContent = `NÉON-FLUX : ${userCoins}`;
+        document.getElementById('shop-coins-display').textContent = `${userCoins}`;
+        document.getElementById('shop-unlocked-count').textContent = `Collection 3D : ${unlockedSkins.length} / ${BALL_SKINS.length} sphères débloquées`;
 
-        BALL_SKINS.forEach(skin => {
+        const query = shopSearchQuery.trim().toLowerCase();
+        visibleShopSkins = BALL_SKINS.filter(skin => {
+            const isUnlocked = unlockedSkins.includes(skin.id);
+            if (shopFilter === 'unlocked' && !isUnlocked) return false;
+            if (shopFilter === 'locked' && isUnlocked) return false;
+            if (query && !skin.name.toLowerCase().includes(query) && !skin.desc.toLowerCase().includes(query)) {
+                return false;
+            }
+            return true;
+        });
+
+        if (visibleShopSkins.length === 0) {
+            container.innerHTML = `<div style="grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: rgba(255,255,255,0.55); font-size: 1rem;">Aucune sphère ne correspond à ce filtre.</div>`;
+            stopShopAnimation();
+            return;
+        }
+
+        const diamondSvg = `<svg viewBox="0 0 24 24"><path d="M12 2L2 12L12 22L22 12L12 2Z"/></svg>`;
+        const checkSvg = `<svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`;
+
+        visibleShopSkins.forEach(skin => {
             const isUnlocked = unlockedSkins.includes(skin.id);
             const isEquipped = skin.id === currentSkin;
+            const canAfford = userCoins >= skin.price;
 
             const card = document.createElement('div');
             card.className = 'shop-item-card' + (isEquipped ? ' selected' : '');
-            
+            card.style.setProperty('--card-accent', skin.colorMid);
+
+            const badgeClass = isEquipped ? 'equipped' : isUnlocked ? 'unlocked' : 'locked';
+            const badgeText = isEquipped ? 'ÉQUIPÉE' : isUnlocked ? 'ACQUISE' : `#${BALL_SKINS.indexOf(skin) + 1}`;
+
+            let actionClass = 'state-expensive';
+            let actionMarkup = `${diamondSvg} ${skin.price}`;
+            if (isEquipped) {
+                actionClass = 'state-equipped';
+                actionMarkup = `${checkSvg} ÉQUIPÉE`;
+            } else if (isUnlocked) {
+                actionClass = 'state-unlocked';
+                actionMarkup = `ÉQUIPER`;
+            } else if (canAfford) {
+                actionClass = 'state-buyable';
+                actionMarkup = `${diamondSvg} DÉBLOQUER (${skin.price})`;
+            }
+
             const cardId = `shop-canvas-${skin.id}`;
             card.innerHTML = `
-                <div class="shop-preview-canvas"><canvas id="${cardId}" width="52" height="52"></canvas></div>
-                <div class="shop-item-info">
+                <span class="shop-card-badge ${badgeClass}">${badgeText}</span>
+                <div class="shop-preview-stage">
+                    <canvas id="${cardId}" width="72" height="72"></canvas>
+                </div>
+                <div class="shop-item-body">
                     <div class="shop-item-name">${skin.name}</div>
                     <div class="shop-item-desc">${skin.desc}</div>
-                    <div class="shop-item-price" style="color: ${isEquipped ? 'var(--neon-color)' : isUnlocked ? '#10b981' : '#00e5ff'};">
-                        ${isEquipped ? 'ÉQUIPÉE' : isUnlocked ? 'DÉBLOQUÉE' : `${skin.price} Flux`}
-                    </div>
+                </div>
+                <div class="shop-item-action ${actionClass}">
+                    ${actionMarkup}
                 </div>
             `;
 
@@ -3671,6 +4286,15 @@ window.onload = function () {
                     renderShop();
                 } else {
                     if (userCoins >= skin.price) {
+                        const confirmed = await dialog.show({
+                            type: 'question',
+                            title: 'CONFIRMER L\'ACHAT',
+                            message: `Voulez-vous débloquer "${skin.name}" pour ${skin.price} Néon-Flux ?`,
+                            confirmText: 'DÉBLOQUER',
+                            cancelText: 'ANNULER'
+                        });
+                        if (!confirmed) return;
+
                         const newCoins = userCoins - skin.price;
                         const newUnlocked = [...unlockedSkins, skin.id];
                         game.currentUser = await db.updatePlayerCustomization(game.currentUser, {
@@ -3681,7 +4305,13 @@ window.onload = function () {
                         game.updateScoreHUD();
                         renderShop();
                     } else {
-                        alert("Néon-Flux insuffisant !");
+                        const missing = skin.price - userCoins;
+                        await dialog.show({
+                            type: 'error',
+                            title: 'NÉON-FLUX INSUFFISANT',
+                            message: `Il vous manque ${missing} Néon-Flux pour débloquer la "${skin.name}". Jouez des parties pour en récolter davantage !`,
+                            confirmText: 'COMPRIS'
+                        });
                     }
                 }
             });
@@ -3690,6 +4320,20 @@ window.onload = function () {
 
         startShopAnimation();
     }
+
+    document.querySelectorAll('#shop-filters-group .shop-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('#shop-filters-group .shop-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            shopFilter = btn.dataset.filter;
+            renderShop();
+        });
+    });
+
+    document.getElementById('shop-search-input').addEventListener('input', (e) => {
+        shopSearchQuery = e.target.value;
+        renderShop();
+    });
 
     document.getElementById('menu-shop-btn').addEventListener('click', () => {
         renderShop();
@@ -3831,7 +4475,15 @@ window.onload = function () {
                 </div>
             `;
             row.querySelector('[data-action="score"]').addEventListener('click', async () => {
-                const val = prompt(`Nouveau score pour ${player.username} :`, player.bestScore);
+                const val = await dialog.show({
+                    type: 'question',
+                    title: 'MODIFIER LE SCORE',
+                    message: `Entrez le nouveau meilleur score pour ${player.username} :`,
+                    showInput: true,
+                    defaultValue: String(player.bestScore),
+                    confirmText: 'VALIDER',
+                    cancelText: 'ANNULER'
+                });
                 if (val !== null) { 
                     await db.adminSetCustomScore(player, val); 
                     if (game.currentUser && game.currentUser.id === player.id) {
@@ -3843,7 +4495,15 @@ window.onload = function () {
                 }
             });
             row.querySelector('[data-action="coins"]').addEventListener('click', async () => {
-                const val = prompt(`Montant de Néon-Flux à ajouter à ${player.username} :`, "500");
+                const val = await dialog.show({
+                    type: 'question',
+                    title: 'AJOUTER NÉON-FLUX',
+                    message: `Montant de Néon-Flux à créditer à ${player.username} :`,
+                    showInput: true,
+                    defaultValue: '500',
+                    confirmText: 'CRÉDITER',
+                    cancelText: 'ANNULER'
+                });
                 if (val !== null) { 
                     await db.adminGiveCoins(player, Number(val)); 
                     if (game.currentUser && game.currentUser.id === player.id) {
@@ -3862,8 +4522,17 @@ window.onload = function () {
                 renderAdminPanel(); 
             });
             row.querySelector('[data-action="del"]').addEventListener('click', async () => {
-                await db.adminDeleteUser(player); 
-                renderAdminPanel(); 
+                const ok = await dialog.show({
+                    type: 'warning',
+                    title: 'SUPPRESSION DE COMPTE',
+                    message: `Êtes-vous sûr de vouloir supprimer définitivement le joueur ${player.username} ?`,
+                    confirmText: 'SUPPRIMER',
+                    cancelText: 'ANNULER'
+                });
+                if (ok) {
+                    await db.adminDeleteUser(player); 
+                    renderAdminPanel(); 
+                }
             });
             container.appendChild(row);
         });
@@ -3880,13 +4549,17 @@ window.onload = function () {
         updateGraphicsInfoUI();
         optionsScreen.classList.remove('hidden');
     });
-    document.getElementById('hud-options-btn').addEventListener('click', () => {
-        updateGraphicsInfoUI();
-        optionsScreen.classList.remove('hidden');
-    });
     document.getElementById('close-options-btn').addEventListener('click', () => {
         optionsScreen.classList.add('hidden');
         if (game.state === 'PAUSED') pauseScreen.classList.remove('hidden');
+    });
+
+    /* Toggle Moniteur de performances FPS / GPU */
+    document.getElementById('opt-perf-toggle').addEventListener('click', (e) => {
+        game.perfMonitorEnabled = !game.perfMonitorEnabled;
+        e.target.textContent = game.perfMonitorEnabled ? 'ON' : 'OFF';
+        e.target.classList.toggle('active', game.perfMonitorEnabled);
+        perfMonitorEl.classList.toggle('hidden', !game.perfMonitorEnabled);
     });
 
     document.getElementById('opt-sound-toggle').addEventListener('click', (e) => {
@@ -3910,6 +4583,13 @@ window.onload = function () {
         game.bloomEnabled = !game.bloomEnabled;
         e.target.textContent = game.bloomEnabled ? 'ON' : 'OFF';
         e.target.classList.toggle('active', game.bloomEnabled);
+    });
+
+    const postFxToggleBtn = document.getElementById('opt-postfx-toggle');
+    postFxToggleBtn.addEventListener('click', (e) => {
+        game.postFxEnabled = !game.postFxEnabled;
+        e.target.textContent = game.postFxEnabled ? 'ON' : 'OFF';
+        e.target.classList.toggle('active', game.postFxEnabled);
     });
 
     const particlesToggleBtn = document.getElementById('opt-particles-toggle');
@@ -3942,8 +4622,11 @@ window.onload = function () {
             game.quality = btn.dataset.quality;
             const qCfg = QUALITY_CONFIGS[game.quality];
             game.bloomEnabled = qCfg.bloom;
+            game.postFxEnabled = qCfg.postFx;
             bloomToggleBtn.textContent = game.bloomEnabled ? 'ON' : 'OFF';
             bloomToggleBtn.classList.toggle('active', game.bloomEnabled);
+            postFxToggleBtn.textContent = game.postFxEnabled ? 'ON' : 'OFF';
+            postFxToggleBtn.classList.toggle('active', game.postFxEnabled);
             game.resize();
             updateGraphicsInfoUI();
         });
