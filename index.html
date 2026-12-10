@@ -3108,7 +3108,7 @@ class DatabaseManager {
         if (this.backgroundSyncTimer !== null) return;
         this.backgroundSyncTimer = setInterval(() => {
             if (this.isReady) this.fetchLeaderboard();
-        }, 10000);
+        }, 1500);
     }
 
     getGuestPlayer() {
@@ -3198,52 +3198,86 @@ class DatabaseManager {
         return data || {};
     }
 
-    normalizePlayer(profile, stats = {}, wallet = {}, skins = [], history = [], role = null) {
-        const ownedSkins = Array.isArray(skins) ? skins : [];
-        const unlockedSkins = [...new Set(['default', ...ownedSkins.map(s => s.skin_id).filter(Boolean)])];
-        const selected = ownedSkins.find(s => s.is_selected);
-        return {
-            id: profile.id,
-            username: profile.username,
-            usernameKey: profile.username_key || String(profile.username || '').toLowerCase(),
-            bestScore: Number(stats.best_score || 0),
-            gamesPlayed: Number(stats.games_played || 0),
-            totalScore: Number(stats.total_score || 0),
-            coins: Number(wallet.balance ?? 0),
-            avatarData: profile.avatar_data || 'preset:0',
-            bio: profile.bio || '',
-            selectedSkin: selected?.skin_id || 'default',
-            unlockedSkins,
-            recentScores: (Array.isArray(history) ? history : []).map(row => Number(row.score || 0)).reverse(),
-            admin: Array.isArray(role) ? role.some(r => r.role === 'admin') : role === 'admin',
-            isGuest: false,
-            createdAt: profile.created_at || new Date().toISOString()
-        };
+    
+normalizePlayer(profile, skins = [], history = [], role = null) {
+    const ownedSkins = Array.isArray(skins) ? skins : [];
+    const legacyUnlocked = Array.isArray(profile.unlocked_skins)
+        ? profile.unlocked_skins
+        : [];
+
+    const unlockedSkins = [...new Set([
+        'default',
+        ...legacyUnlocked,
+        ...ownedSkins.map(s => s.skin_id).filter(Boolean)
+    ])];
+
+    const selected = ownedSkins.find(s => s.is_selected);
+
+    return {
+        id: profile.id,
+        username: profile.username,
+        usernameKey: profile.username_key || String(profile.username || '').toLowerCase(),
+        bestScore: Number(profile.best_score || 0),
+        gamesPlayed: Number(profile.games_played || 0),
+        totalScore: Number(profile.total_score || 0),
+        coins: Number(profile.coins ?? 0),
+        avatarData: profile.avatar_data || 'preset:0',
+        bio: profile.bio || '',
+        selectedSkin: selected?.skin_id || profile.selected_skin || 'default',
+        unlockedSkins,
+        recentScores: (Array.isArray(history) ? history : [])
+            .map(row => Number(row.score || 0))
+            .reverse(),
+        admin: Array.isArray(role)
+            ? role.some(r => r.role === 'admin')
+            : role === 'admin',
+        isGuest: false,
+        createdAt: profile.created_at || new Date().toISOString()
+    };
+}
+
+async loadPlayerData(userId) {
+    if (!this.supabase || !userId) return null;
+
+    const [playerRes, skinsRes, historyRes, roleRes] = await Promise.all([
+        this.supabase.from('players')
+            .select('auth_user_id,username,username_key,bio,avatar_data,created_at,best_score,games_played,total_score,coins,selected_skin,unlocked_skins')
+            .eq('auth_user_id', userId)
+            .maybeSingle(),
+
+        this.supabase.from('player_skins')
+            .select('skin_id,is_selected')
+            .eq('user_id', userId),
+
+        this.supabase.from('game_history')
+            .select('score,played_at')
+            .eq('user_id', userId)
+            .order('played_at', { ascending: false })
+            .limit(10),
+
+        this.supabase.from('user_roles')
+            .select('role')
+            .eq('user_id', userId)
+    ]);
+
+    for (const result of [playerRes, skinsRes, historyRes, roleRes]) {
+        if (result.error) throw result.error;
     }
 
-    async loadPlayerData(userId) {
-        if (!this.supabase || !userId) return null;
-        const [profileRes, statsRes, walletRes, skinsRes, historyRes, roleRes] = await Promise.all([
-            this.supabase.from('profiles').select('id,username,username_key,bio,avatar_data,created_at').eq('id', userId).maybeSingle(),
-            this.supabase.from('player_stats').select('user_id,best_score,games_played,total_score').eq('user_id', userId).maybeSingle(),
-            this.supabase.from('player_wallets').select('user_id,balance').eq('user_id', userId).maybeSingle(),
-            this.supabase.from('player_skins').select('skin_id,is_selected').eq('user_id', userId),
-            this.supabase.from('game_history').select('score,played_at').eq('user_id', userId).order('played_at', { ascending: false }).limit(10),
-            this.supabase.from('user_roles').select('role').eq('user_id', userId)
-        ]);
-        for (const result of [profileRes, statsRes, walletRes, skinsRes, historyRes, roleRes]) {
-            if (result.error) throw result.error;
-        }
-        if (!profileRes.data) return null;
-        return this.normalizePlayer(
-            profileRes.data,
-            statsRes.data || {},
-            walletRes.data || {},
-            skinsRes.data || [],
-            historyRes.data || [],
-            roleRes.data || []
-        );
-    }
+    if (!playerRes.data) return null;
+
+    const profile = {
+        ...playerRes.data,
+        id: playerRes.data.auth_user_id
+    };
+
+    return this.normalizePlayer(
+        profile,
+        skinsRes.data || [],
+        historyRes.data || [],
+        roleRes.data || []
+    );
+}
 
     async getCurrentPlayer() {
         if (!this.isReady || !this.supabase) return null;
@@ -3286,18 +3320,20 @@ class DatabaseManager {
                     return rows;
                 };
 
-                // Données publiques du classement uniquement.
+                // Données publiques du classement uniquement, depuis public_players.
                 // Les portefeuilles, skins, historiques et rôles sont privés
                 // et ne sont chargés que pour le joueur connecté via loadPlayerData().
-                const [profiles, stats] = await Promise.all([
-                    fetchAllRows('profiles', 'id,username,username_key,bio,avatar_data,created_at', 'id'),
-                    fetchAllRows('player_stats', 'user_id,best_score,games_played,total_score', 'user_id')
-                ]);
+                
+const publicPlayers = await fetchAllRows(
+    'public_players',
+    'id,username,username_key,bio,avatar_data,created_at,best_score,games_played,total_score',
+    'id'
+);
 
-                const statsById = new Map(stats.map(row => [row.user_id, row]));
-                const nextPlayers = profiles.map(profile =>
-                    this.normalizePlayer(profile, statsById.get(profile.id) || {})
-                );
+const nextPlayers = publicPlayers.map(profile =>
+    this.normalizePlayer(profile)
+);
+
 
                 if (this.currentUserId) {
                     const ownPlayer = await this.loadPlayerData(this.currentUserId);
@@ -3338,9 +3374,14 @@ class DatabaseManager {
                     this.onPlayersUpdated(this.players);
                 }
                 return this.players;
-            } catch (err) {
+                        } catch (err) {
                 this.lastDatabaseError = err;
-                console.warn('Synchronisation Supabase du classement impossible :', err);
+                console.error('ERREUR DE RÉCUPÉRATION SUPABASE :', {
+                    message: err.message,
+                    code: err.code,
+                    details: err.details,
+                    hint: err.hint
+                });
                 return this.players;
             } finally {
                 this.leaderboardSyncPromise = null;
@@ -3461,11 +3502,11 @@ class DatabaseManager {
         if (Object.prototype.hasOwnProperty.call(patch, 'selectedSkin')) {
             return await this.selectSkin(player, patch.selectedSkin);
         }
-        const profilePatch = {};
-        if (Object.prototype.hasOwnProperty.call(patch, 'avatarData')) profilePatch.avatar_data = patch.avatarData;
-        if (Object.prototype.hasOwnProperty.call(patch, 'bio')) profilePatch.bio = String(patch.bio || '').slice(0, 500);
-        if (!Object.keys(profilePatch).length) return player;
-        const { error } = await this.supabase.from('profiles').update(profilePatch).eq('id', player.id);
+        const playerPatch = {};
+        if (Object.prototype.hasOwnProperty.call(patch, 'avatarData')) playerPatch.avatar_data = patch.avatarData;
+        if (Object.prototype.hasOwnProperty.call(patch, 'bio')) playerPatch.bio = String(patch.bio || '').slice(0, 500);
+        if (!Object.keys(playerPatch).length) return player;
+        const { error } = await this.supabase.from('players').update(playerPatch).eq('auth_user_id', player.id);
         if (error) throw error;
         const updated = { ...player, ...patch };
         const index = this.players.findIndex(p => p.id === player.id);
@@ -3521,30 +3562,39 @@ class DatabaseManager {
         return updated;
     }
 
-    async fetchAdminUsers() {
-        const result = await this.invokeFunction('admin-list-users', {});
-        const rows = Array.isArray(result.users) ? result.users : [];
-        this.adminPlayers = rows.map(row => this.normalizePlayer(
-            {
-                id: row.id,
-                username: row.username,
-                username_key: row.username_key,
-                bio: row.bio,
-                avatar_data: row.avatar_data,
-                created_at: row.created_at
-            },
-            {
-                best_score: row.best_score,
-                games_played: row.games_played,
-                total_score: row.total_score
-            },
-            { balance: row.balance },
-            Array.isArray(row.skins) ? row.skins : (row.selected_skin ? [{ skin_id: row.selected_skin, is_selected: true }] : []),
-            Array.isArray(row.recent_scores) ? row.recent_scores.map(score => ({ score })) : [],
-            row.role || null
-        ));
-        return this.adminPlayers;
-    }
+    
+async fetchAdminUsers() {
+    const result = await this.invokeFunction('admin-list-users', {});
+    const rows = Array.isArray(result.users) ? result.users : [];
+
+    this.adminPlayers = rows.map(row => this.normalizePlayer(
+        {
+            id: row.id,
+            username: row.username,
+            username_key: row.username_key,
+            bio: row.bio,
+            avatar_data: row.avatar_data,
+            created_at: row.created_at,
+            best_score: row.best_score,
+            games_played: row.games_played,
+            total_score: row.total_score,
+            coins: row.coins ?? row.balance,
+            selected_skin: row.selected_skin
+        },
+        Array.isArray(row.skins)
+            ? row.skins
+            : (row.selected_skin
+                ? [{ skin_id: row.selected_skin, is_selected: true }]
+                : []),
+        Array.isArray(row.recent_scores)
+            ? row.recent_scores.map(score => ({ score }))
+            : [],
+        row.role || null
+    ));
+
+    return this.adminPlayers;
+}
+
 
     async adminToggleRole(targetPlayer) {
         const result = await this.invokeFunction('admin-toggle-role', { userId: targetPlayer.id });
@@ -6423,6 +6473,37 @@ window.onload = async function () {
     }
 
     db.onPlayersUpdated = () => {
+                // Actualise réellement l'interface avec les données reçues de Supabase.
+        if (currentPlayer && !currentPlayer.isGuest) {
+            const freshMe = db.players.find(
+                p => String(p.id) === String(currentPlayer.id)
+            );
+
+            if (freshMe) {
+                const fieldsToWatch = [
+                    'username',
+                    'bestScore',
+                    'gamesPlayed',
+                    'totalScore',
+                    'coins',
+                    'avatarData',
+                    'bio',
+                    'selectedSkin',
+                    'unlockedSkins',
+                    'recentScores',
+                    'admin'
+                ];
+
+                const changed = fieldsToWatch.some(key =>
+                    JSON.stringify(currentPlayer[key]) !==
+                    JSON.stringify(freshMe[key])
+                );
+
+                if (changed) {
+                    applyUserUI({ ...currentPlayer, ...freshMe });
+                }
+            }
+        }
         if (!leaderboardScreen.classList.contains('hidden')) renderLeaderboard();
         if (!profileScreen.classList.contains('hidden') && currentPlayer) {
             const freshMe = db.players.find(p => String(p.id) === String(currentPlayer.id));
