@@ -2589,18 +2589,26 @@
                 <div class="boss-powers-grid">
                     <div class="boss-power-card">
                         <div>
-                            <div class="boss-power-title">MODE INVINCIBLE (GOD MODE)</div>
-                            <div class="boss-power-desc">Pulvérise les obstacles au contact avec une onde de choc électrique sans jamais mourir.</div>
+                            <div class="boss-power-title">BOUCLIER D'URGENCE</div>
+                            <div class="boss-power-desc">Annule un seul choc pendant la partie, puis se désactive jusqu'à la prochaine partie.</div>
                         </div>
-                        <button id="boss-godmode-toggle" type="button" class="toggle-pill">OFF</button>
+                        <button id="boss-shield-toggle" type="button" class="toggle-pill">OFF</button>
                     </div>
 
                     <div class="boss-power-card">
                         <div>
                             <div class="boss-power-title">MULTIPLICATEUR DE SCORE X2</div>
-                            <div class="boss-power-desc">Chaque obstacle esquivé rapporte +2 points au lieu de +1.</div>
+                            <div class="boss-power-desc">Chaque obstacle franchi rapporte 2 points au lieu de 1.</div>
                         </div>
                         <button id="boss-double-toggle" type="button" class="toggle-pill">OFF</button>
+                    </div>
+
+                    <div class="boss-power-card">
+                        <div>
+                            <div class="boss-power-title">RALENTISSEMENT NÉON</div>
+                            <div class="boss-power-desc">Réduit la vitesse du jeu de 22 % tant qu'il est activé, pour aider à esquiver.</div>
+                        </div>
+                        <button id="boss-slow-toggle" type="button" class="toggle-pill">OFF</button>
                     </div>
                 </div>
             </div>
@@ -3611,24 +3619,41 @@ async fetchAdminUsers() {
         return targetPlayer;
     }
 
+    async refreshAdminTarget(targetPlayer) {
+        // Les champs privés (notamment les pièces) ne sont pas présents dans
+        // public_players : on recharge donc la fiche privée du joueur ciblé.
+        const isCurrentAccount = String(this.currentUserId) === String(targetPlayer.id);
+        const freshPlayer = isCurrentAccount ? await this.loadPlayerData(targetPlayer.id) : null;
+        await this.fetchLeaderboard();
+        await this.fetchAdminUsers();
+
+        const adminRow = this.adminPlayers.find(p => String(p.id) === String(targetPlayer.id));
+        const merged = { ...(freshPlayer || targetPlayer), ...(adminRow || {}), ...(freshPlayer || {}) };
+        Object.assign(targetPlayer, merged);
+
+        const playerIndex = this.players.findIndex(p => String(p.id) === String(targetPlayer.id));
+        if (playerIndex >= 0) this.players[playerIndex] = { ...this.players[playerIndex], ...merged };
+        else this.players.push(merged);
+
+        const adminIndex = this.adminPlayers.findIndex(p => String(p.id) === String(targetPlayer.id));
+        if (adminIndex >= 0) this.adminPlayers[adminIndex] = { ...this.adminPlayers[adminIndex], ...merged };
+        else this.adminPlayers.push(merged);
+
+        // Rafraîchit immédiatement les menus, profils et classements déjà ouverts.
+        if (typeof this.onPlayersUpdated === 'function') this.onPlayersUpdated(this.players);
+        return targetPlayer;
+    }
+
     async adminSetCustomScore(targetPlayer, newScore) {
         const cleanScore = Math.max(0, Math.floor(Number(newScore) || 0));
         await this.invokeFunction('admin-set-score', { userId: targetPlayer.id, score: cleanScore });
-        await this.fetchLeaderboard();
-        await this.fetchAdminUsers();
-        const refreshed = this.adminPlayers.find(p => p.id === targetPlayer.id);
-        if (refreshed) Object.assign(targetPlayer, refreshed);
-        return targetPlayer;
+        return await this.refreshAdminTarget(targetPlayer);
     }
 
     async adminGiveCoins(targetPlayer, amount) {
         const cleanAmount = Math.floor(Number(amount) || 0);
         await this.invokeFunction('admin-give-coins', { userId: targetPlayer.id, amount: cleanAmount });
-        await this.fetchLeaderboard();
-        await this.fetchAdminUsers();
-        const refreshed = this.adminPlayers.find(p => p.id === targetPlayer.id);
-        if (refreshed) Object.assign(targetPlayer, refreshed);
-        return targetPlayer;
+        return await this.refreshAdminTarget(targetPlayer);
     }
 
     async adminDeleteUser() {
@@ -4091,8 +4116,10 @@ class NeonRushGame {
         this.currentFps = 60;
         this.currentFrameMs = 16.6;
 
-        this.bossGodMode = false;
+        this.bossShield = false;
+        this.bossShieldUsed = false;
         this.bossDoubleScore = false;
+        this.bossSlowMotion = false;
 
         this.roadHalfWidth = 2.45;
         this.laneOffset = 1.18;
@@ -4122,6 +4149,7 @@ class NeonRushGame {
         }));
 
         this.roadDistance = 0;
+        this.terrainClock = 0;
         this.spawnTimer = 0.65;
         this.obstacleCounter = 0;
         this.baseSpeed = 25;
@@ -4194,9 +4222,21 @@ class NeonRushGame {
     }
 
     getTrackProfile(worldDist) {
-        const cycleLen = 280;
-        const d = ((worldDist % cycleLen) + cycleLen) % cycleLen;
-        const baseElevation = Math.sin(worldDist * 0.024) * 5.2 + Math.cos(worldDist * 0.011) * 3.1;
+        // Une nouvelle pente environ toutes les 36 secondes à vitesse normale
+        // (900 unités / ~25 unités par seconde). La forme est lissée aux extrémités.
+        const terrainCycleSeconds = 36;
+        const lookAheadSeconds = (worldDist - this.roadDistance) / Math.max(1, this.currentSpeed || this.baseSpeed || 25);
+        const terrainTime = this.terrainClock + lookAheadSeconds;
+        const terrainCycleIndex = Math.floor(terrainTime / terrainCycleSeconds);
+        const terrainPhase = ((terrainTime % terrainCycleSeconds) + terrainCycleSeconds) % terrainCycleSeconds;
+        const d = ((worldDist % 280) + 280) % 280;
+        let baseElevation = 0;
+        // La pente occupe environ 5,6 secondes ; elle revient toutes les 36 secondes.
+        if (terrainPhase >= 14 && terrainPhase <= 19.6) {
+            const hillT = (terrainPhase - 14) / 5.6;
+            const direction = terrainCycleIndex % 2 === 0 ? 1 : -1;
+            baseElevation = direction * 3.8 * Math.pow(Math.sin(hillT * Math.PI), 2);
+        }
 
         const loopStart = 145;
         const loopLen = 82;
@@ -4451,6 +4491,7 @@ class NeonRushGame {
     startGame() {
         this.state = 'PLAYING';
         this.score = 0;
+        this.terrainClock = 0;
         this.currentSpeed = this.baseSpeed;
         this.targetLane = -1;
         this.playerX = -this.laneOffset;
@@ -4460,6 +4501,8 @@ class NeonRushGame {
         this.lineTrail = [];
         this.sphereParticles3D = [];
         this.obstacleCounter = 0;
+        this.bossShieldUsed = false;
+        if (typeof syncBossPowerButtons === 'function') syncBossPowerButtons();
         this.resetSlowMo();
         this.roadAppearProgress = 1;
         this.chromaticPulse = 0.6;
@@ -4474,12 +4517,13 @@ class NeonRushGame {
 
         const bossBadgeHud = document.getElementById('hud-boss-status');
         if (bossBadgeHud) {
-            const hasPower = this.isBossActive() && (this.bossGodMode || this.bossDoubleScore);
+            const hasPower = this.isBossActive() && (this.bossShield || this.bossDoubleScore || this.bossSlowMotion);
             bossBadgeHud.style.display = hasPower ? 'inline-block' : 'none';
             if (hasPower) {
                 const labels = [];
-                if (this.bossGodMode) labels.push('INVINCIBLE');
+                if (this.bossShield) labels.push(this.bossShieldUsed ? 'BOUCLIER UTILISÉ' : 'BOUCLIER');
                 if (this.bossDoubleScore) labels.push('SCORE X2');
+                if (this.bossSlowMotion) labels.push('RALENTI');
                 bossBadgeHud.textContent = `ADMIN : ${labels.join(' • ')}`;
             }
         }
@@ -4579,7 +4623,7 @@ class NeonRushGame {
         const here = this.getTrackProfile(worldDist);
         const after = this.getTrackProfile(worldDist + 1.8);
         const slope = Math.abs((after.y - before.y) / 3.6);
-        return !here.inLoop && Math.abs(here.rollAngle) < 0.1 && slope < 0.16;
+        return !here.inLoop && Math.abs(here.rollAngle) < 0.1 && slope < 0.09;
     }
 
     findFlatSpawnZ(startZ = 115) {
@@ -4718,12 +4762,14 @@ class NeonRushGame {
         if (this.glitch > 0) this.glitch = Math.max(0, this.glitch - dt * 1.9);
         this.beat = beat;
         if (this.state === 'PAUSED') return;
+        if (this.state === 'PLAYING') this.terrainClock += dt;
 
         if (this.roadAppearProgress < 1) this.roadAppearProgress = Math.min(1, this.roadAppearProgress + dt * 1.8);
         if (this.shakeTimer > 0) this.shakeTimer = Math.max(0, this.shakeTimer - dt);
 
         const speedMultiplier = this.state === 'PLAYING' ? 1 + Math.min(1.15, this.score * 0.014) : 0.85;
-        this.currentSpeed = (this.baseSpeed + beat * 6) * speedMultiplier;
+        const adminSlowFactor = (this.isBossActive() && this.bossSlowMotion) ? 0.78 : 1;
+        this.currentSpeed = (this.baseSpeed + beat * 6) * speedMultiplier * adminSlowFactor;
         const moveStep = this.currentSpeed * dt;
         this.roadDistance += moveStep;
 
@@ -4833,15 +4879,16 @@ class NeonRushGame {
             const isAirborneAbove = obs.yOffset > 0.95;
 
             if (this.state === 'PLAYING' && !isAirborneAbove && Math.abs(obs.z - this.playerZ) < 0.72 && Math.abs(obs.x - this.playerX) < hitRadiusX) {
-                if (this.isBossActive() && this.bossGodMode) {
+                if (this.isBossActive() && this.bossShield && !this.bossShieldUsed) {
+                    this.bossShieldUsed = true;
                     this.sound.playBossSmash();
                     this.chromaticPulse = 1.2;
                     this.flash = 0.35;
                     if (this.shakeEnabled) this.shakeTimer = 0.14;
                     this.spawnParticles(obs.x, 0.7, obs.z, '#00e5ff', 26);
-                    const gain = this.bossDoubleScore ? 2 : 1;
-                    this.score += gain;
+                    this.score += this.bossDoubleScore ? 2 : 1;
                     this.updateScoreHUD();
+                    if (typeof syncBossPowerButtons === 'function') syncBossPowerButtons();
                     this.obstacles.splice(i, 1);
                     continue;
                 } else {
@@ -4920,6 +4967,15 @@ class NeonRushGame {
         ctx.globalAlpha = 1;
     }
 
+    drawRoadQuad(ctx, points, fillStyle) {
+        ctx.fillStyle = fillStyle;
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, points[0].y);
+        for (let i = 1; i < points.length; i++) ctx.lineTo(points[i].x, points[i].y);
+        ctx.closePath();
+        ctx.fill();
+    }
+
     drawSurroundingHighways(ctx) {
         if (this.quality === 'low' && this.graphicsApi === 'low_latency') return;
         const steps = this.quality === 'ultra' ? 54 : 36;
@@ -4927,15 +4983,18 @@ class NeonRushGame {
         const zStep = (this.maxZ - zStart) / steps;
         const hw = 1.45;
         const activeSkin = this.getActiveSkin();
+        const droneView = this.state === 'ATTRACT' && this.camBlend > 0.02 && !!this.cam;
+        // Même distance de visibilité devant et derrière la boule dans les plans du menu.
+        const rearMin = droneView ? -Math.ceil(this.maxZ / zStep) : 0;
 
         for (let hIdx = 0; hIdx < SURROUNDING_HIGHWAYS.length; hIdx++) {
             const hwCfg = SURROUNDING_HIGHWAYS[hIdx];
             const hwHue = (this.getActiveSkinHue() + hwCfg.hueOffset) % 360;
 
-            for (let i = steps - 1; i >= 0; i--) {
+            for (let i = steps - 1; i >= rearMin; i--) {
                 const z1 = zStart + i * zStep;
                 const z2 = z1 + zStep;
-                const fog = Math.min(1, Math.max(0, 1 - z1 / (this.maxZ * 1.05)));
+                let fog = Math.min(1, Math.max(0, 1 - z1 / (this.maxZ * 1.05)));
                 if (fog <= 0.02) continue;
 
                 const d1 = this.roadDistance + z1;
@@ -4959,20 +5018,18 @@ class NeonRushGame {
                 const p2R = getHwPt(d2, hw);
 
                 if (p1L.behind || p1R.behind || p2L.behind || p2R.behind) continue;
+                const sideFog = fog;
+                if (sideFog <= 0.01) continue;
 
                 const isStripe = Math.abs(Math.floor(d1 / 4.5)) % 2 === 0;
-                ctx.fillStyle = isStripe
-                    ? `hsla(${hwHue}, 75%, 14%, ${0.58 * fog})`
-                    : `rgba(8, 12, 24, ${0.55 * fog})`;
-                ctx.beginPath();
-                ctx.moveTo(p1L.x, p1L.y);
-                ctx.lineTo(p1R.x, p1R.y);
-                ctx.lineTo(p2R.x, p2R.y);
-                ctx.lineTo(p2L.x, p2L.y);
-                ctx.closePath();
-                ctx.fill();
+                const highwayFill = isStripe
+                    ? `hsla(${hwHue}, 75%, 14%, ${0.58 * sideFog})`
+                    : `rgba(8, 12, 24, ${0.55 * sideFog})`;
+                this.drawRoadQuad(ctx, [p1L, p1R, p2R, p2L], highwayFill);
 
-                ctx.strokeStyle = `hsla(${hwHue}, 100%, 65%, ${0.68 * fog})`;
+                ctx.save();
+                ctx.globalAlpha *= 1;
+                ctx.strokeStyle = `hsla(${hwHue}, 100%, 65%, ${0.68 * sideFog})`;
                 ctx.lineWidth = Math.max(1, 2.2 * (1 - i / steps));
                 ctx.beginPath();
                 ctx.moveTo(p1L.x, p1L.y);
@@ -4980,6 +5037,7 @@ class NeonRushGame {
                 ctx.moveTo(p1R.x, p1R.y);
                 ctx.lineTo(p2R.x, p2R.y);
                 ctx.stroke();
+                ctx.restore();
 
                 /* Pylônes de soutien sous les routes périphériques */
                 if (i % 6 === 0 && i > 2) {
@@ -4990,7 +5048,7 @@ class NeonRushGame {
                         z1
                     );
                     if (!pBase.behind && !pSupport.behind) {
-                        ctx.strokeStyle = `hsla(${hwHue}, 85%, 48%, ${0.28 * fog})`;
+                        ctx.strokeStyle = `hsla(${hwHue}, 85%, 48%, ${0.28 * sideFog})`;
                         ctx.lineWidth = Math.max(1, 1.8 * (1 - i / steps));
                         ctx.beginPath();
                         ctx.moveTo(pBase.x, pBase.y);
@@ -5038,9 +5096,9 @@ class NeonRushGame {
         const curbWidth = 0.3;
         const curbHeight = 0.22;
 
-        const drone = this.camBlend > 0.02 && !!this.cam;
-        const iMin = drone ? -Math.ceil(16 / zStep) : 0;
-        const zBackEnd = zStart + iMin * zStep;
+        const drone = this.state === 'ATTRACT' && this.camBlend > 0.02 && !!this.cam;
+        // En menu, on rend la même longueur de piste derrière et devant la boule.
+        const iMin = drone ? -Math.ceil(this.maxZ / zStep) : 0;
         const order = this._roadOrder;
         order.length = 0;
         for (let k = activeSteps - 1; k >= iMin; k--) order.push(k);
@@ -5056,7 +5114,6 @@ class NeonRushGame {
             const z1 = zStart + i * zStep;
             const z2 = z1 + zStep;
             let fog = Math.min(1, Math.max(0, 1 - z1 / this.maxZ));
-            if (drone && z1 < zBackEnd + 10) fog *= Math.max(0, (z1 - zBackEnd) / 10);
             if (fog <= 0.01) continue;
 
             const worldZ1 = z1 + this.roadDistance;
@@ -5076,34 +5133,16 @@ class NeonRushGame {
             const b2L = this.project(-this.roadHalfWidth - curbWidth, -deckThickness, z2);
             const b2R = this.project(this.roadHalfWidth + curbWidth, -deckThickness, z2);
             if (drone && (p1L.behind || p1R.behind || p2L.behind || p2R.behind || b1L.behind || b1R.behind || b2L.behind || b2R.behind)) continue;
-
+            // Pas de fondu selon la profondeur caméra : il pouvait effacer l'avant.
+            // Les segments hors champ derrière la caméra sont simplement écartés.
             ctx.fillStyle = `hsla(${activeHue}, 70%, 11%, ${0.95 * fog})`;
-            ctx.beginPath();
-            ctx.moveTo(p1L.x, p1L.y);
-            ctx.lineTo(b1L.x, b1L.y);
-            ctx.lineTo(b2L.x, b2L.y);
-            ctx.lineTo(p2L.x, p2L.y);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(p1R.x, p1R.y);
-            ctx.lineTo(b1R.x, b1R.y);
-            ctx.lineTo(b2R.x, b2R.y);
-            ctx.lineTo(p2R.x, p2R.y);
-            ctx.closePath();
-            ctx.fill();
+            this.drawRoadQuad(ctx, [p1L, b1L, b2L, p2L], ctx.fillStyle);
+            this.drawRoadQuad(ctx, [p1R, b1R, b2R, p2R], ctx.fillStyle);
 
             ctx.fillStyle = isAlt
                 ? `rgba(12, 14, 28, ${0.96 * fog})`
                 : `rgba(20, 22, 44, ${0.96 * fog})`;
-            ctx.beginPath();
-            ctx.moveTo(p1L.x, p1L.y);
-            ctx.lineTo(p1R.x, p1R.y);
-            ctx.lineTo(p2R.x, p2R.y);
-            ctx.lineTo(p2L.x, p2L.y);
-            ctx.closePath();
-            ctx.fill();
+            this.drawRoadQuad(ctx, [p1L, p1R, p2R, p2L], ctx.fillStyle);
 
             /* Arches de looping 360° imposantes */
             if (prof.inLoop && Math.abs(Math.floor(worldZ1 / 9)) !== Math.abs(Math.floor(worldZ2 / 9))) {
@@ -5865,8 +5904,10 @@ window.onload = async function () {
         } else {
             menuPlayerPill.classList.remove('is-boss');
             menuPlayerAvatar.classList.remove('boss-border');
-            game.bossGodMode = false;
+            game.bossShield = false;
+            game.bossShieldUsed = false;
             game.bossDoubleScore = false;
+            game.bossSlowMotion = false;
         }
 
         game.updateScoreHUD();
@@ -6567,20 +6608,24 @@ window.onload = async function () {
         leaderboardScreen.classList.add('hidden');
     });
 
-    const bossGodmodeToggle = document.getElementById('boss-godmode-toggle');
+    const bossShieldToggle = document.getElementById('boss-shield-toggle');
     const bossDoubleToggle = document.getElementById('boss-double-toggle');
+    const bossSlowToggle = document.getElementById('boss-slow-toggle');
 
     function syncBossPowerButtons() {
-        bossGodmodeToggle.textContent = game.bossGodMode ? 'ON' : 'OFF';
-        bossGodmodeToggle.classList.toggle('boss-active', game.bossGodMode);
+        bossShieldToggle.textContent = game.bossShieldUsed ? 'UTILISÉ' : (game.bossShield ? 'ON' : 'OFF');
+        bossShieldToggle.classList.toggle('boss-active', game.bossShield && !game.bossShieldUsed);
+        bossShieldToggle.disabled = game.bossShieldUsed;
         bossDoubleToggle.textContent = game.bossDoubleScore ? 'ON' : 'OFF';
         bossDoubleToggle.classList.toggle('boss-active', game.bossDoubleScore);
+        bossSlowToggle.textContent = game.bossSlowMotion ? 'ON' : 'OFF';
+        bossSlowToggle.classList.toggle('boss-active', game.bossSlowMotion);
     }
 
-    bossGodmodeToggle.addEventListener('click', () => {
-        if (!currentPlayer || !currentPlayer.admin) return;
+    bossShieldToggle.addEventListener('click', () => {
+        if (!currentPlayer || !currentPlayer.admin || game.bossShieldUsed) return;
         sound.playClick();
-        game.bossGodMode = !game.bossGodMode;
+        game.bossShield = !game.bossShield;
         syncBossPowerButtons();
     });
 
@@ -6588,6 +6633,13 @@ window.onload = async function () {
         if (!currentPlayer || !currentPlayer.admin) return;
         sound.playClick();
         game.bossDoubleScore = !game.bossDoubleScore;
+        syncBossPowerButtons();
+    });
+
+    bossSlowToggle.addEventListener('click', () => {
+        if (!currentPlayer || !currentPlayer.admin) return;
+        sound.playClick();
+        game.bossSlowMotion = !game.bossSlowMotion;
         syncBossPowerButtons();
     });
 
@@ -6672,21 +6724,25 @@ window.onload = async function () {
             const coinsBtn = document.createElement('button');
             coinsBtn.type = 'button';
             coinsBtn.className = 'mini-btn gold';
-            coinsBtn.textContent = 'AJOUTER FLUX';
+            coinsBtn.textContent = 'MODIFIER FLUX';
             coinsBtn.addEventListener('click', async () => {
                 const amountInput = await dialog.show({
                     type: 'question',
-                    title: 'AJOUTER DU NÉON-FLUX',
-                    message: `Solde actuel de ${p.username} : ${Number(p.coins) || 0}. Combien de FLUX ajouter ?`,
+                    title: 'MODIFIER LE NÉON-FLUX',
+                    message: `Solde actuel de ${p.username} : ${Number(p.coins) || 0}. Montant positif pour ajouter, négatif pour retirer (ex. -250).`,
                     showInput: true,
                     defaultValue: '500',
-                    confirmText: 'AJOUTER',
+                    confirmText: 'APPLIQUER',
                     cancelText: 'ANNULER'
                 });
                 if (amountInput === null) return;
-                const amount = Math.floor(Number(amountInput));
-                if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000) {
-                    await dialog.show({ type: 'error', title: 'MONTANT INVALIDE', message: 'Entre un montant positif inférieur ou égal à 1 000 000.' });
+                const amount = Math.trunc(Number(amountInput));
+                if (!Number.isSafeInteger(amount) || amount === 0 || Math.abs(amount) > 1000000) {
+                    await dialog.show({ type: 'error', title: 'MONTANT INVALIDE', message: 'Entre un montant non nul compris entre -1 000 000 et 1 000 000.' });
+                    return;
+                }
+                if (amount < 0 && Math.abs(amount) > (Number(p.coins) || 0)) {
+                    await dialog.show({ type: 'error', title: 'SOLDE INSUFFISANT', message: `Ce joueur ne possède que ${Number(p.coins) || 0} Néon-Flux.` });
                     return;
                 }
                 sound.playConfirm();
@@ -6698,7 +6754,7 @@ window.onload = async function () {
                     }
                     await renderAdminUsers();
                 } catch (err) {
-                    await dialog.show({ type: 'error', title: 'ERREUR', message: err.message || 'Attribution impossible.' });
+                    await dialog.show({ type: 'error', title: 'ERREUR', message: err.message || 'Modification impossible.' });
                 }
             });
 
