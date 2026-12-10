@@ -34,10 +34,52 @@
             color: #ffffff;
         }
 
+        /* Barre de défilement néon personnalisée sur toutes les zones défilantes */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--neon-color) rgba(10, 14, 28, 0.75);
+        }
+
+        *::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: rgba(10, 14, 28, 0.75);
+            border-radius: 999px;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--neon-color), #7928ca);
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background: #ffffff;
+        }
+
+        .modal-card,
+        .options-panel,
+        .shop-grid,
+        .leaderboard-list,
+        .lb-table-wrap,
+        #start-screen {
+            touch-action: pan-y;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+
+        .lb-table-wrap {
+            touch-action: pan-x pan-y;
+        }
+
         #game-container {
             position: relative;
             width: 100vw;
             height: 100vh;
+            height: 100dvh;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -243,13 +285,15 @@
             inset: 0;
             background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0.38) 55%, rgba(0, 0, 0, 0.74) 100%);
             display: block;
-            padding: clamp(24px, 4vh, 44px) clamp(24px, 4vw, 56px);
+            padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             z-index: 20;
             transition: opacity 0.4s ease, visibility 0.4s ease;
             overflow-y: auto;
-            pointer-events: none;
+            overflow-x: hidden;
+            pointer-events: auto;
         }
 
+        /* Menu masqué (en partie, en pause...) : invisible ET non cliquable, sinon il intercepte les clics du canvas */
         #start-screen.hidden {
             opacity: 0;
             visibility: hidden;
@@ -1831,11 +1875,287 @@
         @media (prefers-reduced-motion: reduce) {
             .overlay-screen > *, .menu-top-left-zone, .menu-top-right-zone, .menu-center-left-zone, #custom-dialog-overlay .custom-dialog-box { transition-duration: .01s !important; transition-delay: 0s !important; }
         }
+
+        /* ================= ADAPTATION MOBILE / TABLETTE (PORTRAIT & PAYSAGE) ================= */
+        @media (max-width: 900px) {
+            #start-screen {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 14px;
+                padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+            }
+
+            .menu-top-left-zone,
+            .menu-top-right-zone,
+            .menu-center-left-zone {
+                position: static;
+                transform: none;
+                width: 100%;
+                max-width: 460px;
+            }
+
+            .menu-top-left-zone {
+                align-items: center;
+                text-align: center;
+                gap: 4px;
+                margin-top: 2px;
+            }
+
+            .menu-title {
+                font-size: clamp(2rem, 9vw, 3rem);
+                letter-spacing: 3px;
+            }
+
+            .menu-top-right-zone {
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            .menu-scores-row {
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .menu-stat-pill {
+                flex: 1;
+                justify-content: center;
+                padding: 9px 14px;
+            }
+
+            .menu-stat-digits {
+                font-size: 1rem;
+            }
+
+            .menu-profile-card {
+                padding: 12px 14px;
+                gap: 10px;
+                border-radius: 16px;
+            }
+
+            .menu-center-left-zone {
+                gap: 10px;
+            }
+
+            .menu-btn-vertical {
+                padding: 13px 16px;
+                font-size: 0.84rem;
+            }
+
+            .github-corner {
+                position: static;
+                margin-top: 4px;
+                align-self: center;
+                flex-shrink: 0;
+            }
+
+            #hud {
+                padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+            }
+
+            #current-score {
+                font-size: clamp(2.1rem, 8vw, 2.8rem);
+            }
+
+            .hud-icon-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            #perf-monitor {
+                top: auto;
+                bottom: 12px;
+                right: 12px;
+                width: 205px;
+                padding: 9px 11px;
+            }
+
+            .modal-card,
+            .options-panel,
+            .shop-modal {
+                width: 95vw;
+                max-height: 90dvh;
+                padding: 18px 16px;
+                border-radius: 18px;
+                gap: 14px;
+            }
+
+            .options-title {
+                font-size: 1.15rem;
+                letter-spacing: 2px;
+            }
+
+            .profile-header-flex {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 14px;
+                gap: 12px;
+            }
+
+            .profile-ball-preview-box {
+                width: 100%;
+                flex-direction: row;
+                justify-content: space-between;
+                padding: 10px 14px;
+            }
+
+            .profile-avatar-large {
+                width: 64px;
+                height: 64px;
+            }
+
+            .stats-dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .boss-powers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .shop-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                gap: 12px;
+                max-height: 56dvh;
+            }
+
+            .shop-item-card {
+                min-height: 225px;
+                padding: 14px 10px;
+            }
+
+            .shop-preview-stage {
+                width: 72px;
+                height: 72px;
+            }
+
+            .shop-search-wrap {
+                max-width: 100%;
+                min-width: 100%;
+            }
+
+            .stats-card {
+                padding: 18px 22px;
+                gap: 22px;
+                width: min(92vw, 400px);
+            }
+
+            .stat-value {
+                font-size: 1.9rem;
+            }
+        }
+
+        /* Mode Paysage sur Smartphone / Écran peu haut (height <= 540px) */
+        @media (max-height: 540px) {
+            #start-screen {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto 1fr;
+                align-items: start;
+                justify-items: stretch;
+                gap: 10px 16px;
+                padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            }
+
+            .menu-top-left-zone {
+                grid-column: 1;
+                grid-row: 1;
+                position: static;
+                transform: none;
+                align-items: flex-start;
+                text-align: left;
+                max-width: none;
+            }
+
+            .menu-title {
+                font-size: clamp(1.65rem, 4.2vw, 2.3rem);
+                letter-spacing: 2px;
+            }
+
+            .menu-badge {
+                font-size: 0.6rem;
+                padding: 3px 8px;
+            }
+
+            .menu-center-left-zone {
+                grid-column: 1;
+                grid-row: 2;
+                position: static;
+                transform: none;
+                width: 100%;
+                max-width: none;
+                gap: 7px;
+            }
+
+            .menu-btn-vertical {
+                padding: 9px 14px;
+                font-size: 0.76rem;
+                border-radius: 10px;
+            }
+
+            .menu-top-right-zone {
+                grid-column: 2;
+                grid-row: 1 / span 2;
+                position: static;
+                transform: none;
+                width: 100%;
+                max-width: none;
+                align-items: stretch;
+                gap: 8px;
+            }
+
+            .menu-stat-pill {
+                padding: 7px 12px;
+            }
+
+            .menu-stat-digits {
+                font-size: 0.92rem;
+            }
+
+            .menu-profile-card {
+                padding: 10px 12px;
+                gap: 8px;
+            }
+
+            .mini-stat-box {
+                padding: 5px 6px;
+            }
+
+            .mini-stat-val {
+                font-size: 0.85rem;
+            }
+
+            .github-corner {
+                display: none;
+            }
+
+            #hud {
+                padding: 10px 18px;
+            }
+
+            #current-score {
+                font-size: 2rem;
+            }
+
+            .modal-card,
+            .options-panel,
+            .shop-modal {
+                max-height: 92dvh;
+                padding: 14px 18px;
+                gap: 10px;
+            }
+
+            .shop-grid {
+                max-height: 52dvh;
+                grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+            }
+        }
     </style>
 </head>
 <body>
 
 <div id="game-container">
+    <!-- Musique de fond officielle -->
     <audio id="game-music" src="music_game.mp3" loop preload="auto"></audio>
 
     <!-- Moniteur de performances en temps réel -->
@@ -2431,7 +2751,8 @@ const DIALOG_ICONS = {
 };
 
 class CyberDialog {
-    constructor() {
+    constructor(soundEngine = null) {
+        this.sound = soundEngine;
         this.overlay = document.getElementById('custom-dialog-overlay');
         this.iconSlot = document.getElementById('dialog-icon-slot');
         this.titleSlot = document.getElementById('dialog-title-slot');
@@ -2441,6 +2762,10 @@ class CyberDialog {
     }
 
     show({ type = 'info', title = 'INFORMATION', message = '', showInput = false, defaultValue = '', confirmText = 'OK', cancelText = null }) {
+        if (this.sound) {
+            if (type === 'error' || type === 'warning') this.sound.playError();
+            else this.sound.playClick();
+        }
         return new Promise((resolve) => {
             this.iconSlot.innerHTML = DIALOG_ICONS[type] || DIALOG_ICONS.info;
             this.titleSlot.textContent = title;
@@ -2465,7 +2790,11 @@ class CyberDialog {
                 cancelBtn.type = 'button';
                 cancelBtn.className = 'dialog-btn cancel';
                 cancelBtn.textContent = cancelText;
-                cancelBtn.onclick = () => close(null);
+                cancelBtn.onpointerenter = () => this.sound && this.sound.playHover();
+                cancelBtn.onclick = () => {
+                    if (this.sound) this.sound.playBack();
+                    close(null);
+                };
                 this.btnsSlot.appendChild(cancelBtn);
             }
 
@@ -2473,7 +2802,14 @@ class CyberDialog {
             confirmBtn.type = 'button';
             confirmBtn.className = 'dialog-btn confirm';
             confirmBtn.textContent = confirmText;
-            confirmBtn.onclick = () => close(showInput ? this.inputSlot.value : true);
+            confirmBtn.onpointerenter = () => this.sound && this.sound.playHover();
+            confirmBtn.onclick = () => {
+                if (this.sound) {
+                    if (type === 'error') this.sound.playBack();
+                    else this.sound.playConfirm();
+                }
+                close(showInput ? this.inputSlot.value : true);
+            };
             this.btnsSlot.appendChild(confirmBtn);
 
             this.overlay.classList.remove('hidden');
@@ -2726,36 +3062,52 @@ class DatabaseManager {
         this.players = [];
         this.adminPlayers = [];
         this.onPlayersUpdated = null;
+        this.backgroundSyncTimer = null;
+        this.leaderboardSyncPromise = null;
+        this.initPromise = null;
+        this.lastDatabaseError = null;
         this.supabaseUrl = SUPABASE_URL;
         this.supabaseKey = SUPABASE_ANON_KEY;
         this.currentUserId = null;
     }
 
     async init() {
-        try {
-            if (typeof window.supabase === 'undefined') throw new Error('SDK Supabase indisponible.');
-            this.supabase = window.supabase.createClient(this.supabaseUrl, this.supabaseKey, {
-                auth: {
-                    persistSession: true,
-                    autoRefreshToken: true,
-                    detectSessionInUrl: true,
-                    storageKey: 'neon_rush_supabase_auth'
-                }
-            });
-            this.isReady = true;
-            await this.fetchLeaderboard();
-            this.startBackgroundSync();
-            return true;
-        } catch (err) {
-            console.warn('Initialisation Supabase en mode repli :', err);
-            this.isReady = false;
-            return false;
-        }
+        if (this.isReady && this.supabase) return true;
+        if (this.initPromise) return this.initPromise;
+
+        this.initPromise = (async () => {
+            try {
+                if (typeof window.supabase === 'undefined') throw new Error('SDK Supabase indisponible.');
+                this.supabase = window.supabase.createClient(this.supabaseUrl, this.supabaseKey, {
+                    auth: {
+                        persistSession: true,
+                        autoRefreshToken: true,
+                        detectSessionInUrl: true,
+                        storageKey: 'neon_rush_supabase_auth'
+                    }
+                });
+                this.isReady = true;
+                await this.fetchLeaderboard();
+                this.startBackgroundSync();
+                return true;
+            } catch (err) {
+                console.warn('Initialisation Supabase impossible :', err);
+                this.lastDatabaseError = err;
+                this.isReady = false;
+                this.supabase = null;
+                return false;
+            } finally {
+                if (!this.isReady) this.initPromise = null;
+            }
+        })();
+
+        return this.initPromise;
     }
 
     startBackgroundSync() {
-        setInterval(() => {
-            if (this.isReady) this.fetchLeaderboard().catch(() => {});
+        if (this.backgroundSyncTimer !== null) return;
+        this.backgroundSyncTimer = setInterval(() => {
+            if (this.isReady) this.fetchLeaderboard();
         }, 10000);
     }
 
@@ -2812,17 +3164,37 @@ class DatabaseManager {
     }
 
     async invokeFunction(name, body = {}) {
-        if (!this.isReady || !this.supabase) throw new Error('Base de données non configurée.');
-        const { data, error } = await this.supabase.functions.invoke(name, { body });
+        if (!this.isReady || !this.supabase) {
+            throw new Error('Supabase n’est pas initialisé. Vérifie la connexion puis recharge le jeu.');
+        }
+
+        let response;
+        try {
+            response = await this.supabase.functions.invoke(name, { body });
+        } catch (err) {
+            const message = /fetch|network|load failed/i.test(String(err?.message || err))
+                ? 'Impossible de joindre Supabase. Vérifie ta connexion Internet et réessaie.'
+                : (err?.message || 'Erreur réseau pendant la communication avec Supabase.');
+            this.lastDatabaseError = err;
+            throw new Error(message);
+        }
+
+        const { data, error } = response;
         if (error) {
-            let message = error.message || 'Erreur lors de la communication avec le serveur.';
+            let message = error.message || `Erreur lors de l’appel à la fonction ${name}.`;
             try {
                 const details = await error.context?.json?.();
                 if (details?.error || details?.message) message = details.error || details.message;
+                else if (details?.msg) message = details.msg;
             } catch (_) {}
+            this.lastDatabaseError = error;
             throw new Error(message);
         }
-        if (data?.success === false) throw new Error(data.error || data.message || 'L’opération a échoué.');
+        if (data?.success === false) {
+            throw new Error(data.error || data.message || `La fonction ${name} a refusé l’opération.`);
+        }
+
+        this.lastDatabaseError = null;
         return data || {};
     }
 
@@ -2892,31 +3264,90 @@ class DatabaseManager {
 
     async fetchLeaderboard() {
         if (!this.isReady || !this.supabase) return this.players;
-        try {
-            const [profilesRes, statsRes] = await Promise.all([
-                this.supabase.from('profiles').select('id,username,username_key,bio,avatar_data,created_at').order('username', { ascending: true }).limit(500),
-                this.supabase.from('player_stats').select('user_id,best_score,games_played,total_score').limit(500)
-            ]);
-            if (profilesRes.error) throw profilesRes.error;
-            if (statsRes.error) throw statsRes.error;
-            const statsById = new Map((statsRes.data || []).map(row => [row.user_id, row]));
-            this.players = (profilesRes.data || []).map(profile => this.normalizePlayer(profile, statsById.get(profile.id) || {}));
 
-            if (this.currentUserId) {
-                const ownPlayer = await this.loadPlayerData(this.currentUserId);
-                if (ownPlayer) {
-                    const index = this.players.findIndex(p => p.id === ownPlayer.id);
-                    if (index >= 0) this.players[index] = ownPlayer;
-                    else this.players.push(ownPlayer);
+        // Empêche deux synchronisations du classement de se chevaucher.
+        if (this.leaderboardSyncPromise) return this.leaderboardSyncPromise;
+
+        this.leaderboardSyncPromise = (async () => {
+            try {
+                const fetchAllRows = async (table, columns, orderColumn) => {
+                    const pageSize = 500;
+                    const rows = [];
+                    for (let from = 0; ; from += pageSize) {
+                        const { data, error } = await this.supabase
+                            .from(table)
+                            .select(columns)
+                            .order(orderColumn, { ascending: true })
+                            .range(from, from + pageSize - 1);
+                        if (error) throw error;
+                        rows.push(...(data || []));
+                        if (!data || data.length < pageSize) break;
+                    }
+                    return rows;
+                };
+
+                // Données publiques du classement uniquement.
+                // Les portefeuilles, skins, historiques et rôles sont privés
+                // et ne sont chargés que pour le joueur connecté via loadPlayerData().
+                const [profiles, stats] = await Promise.all([
+                    fetchAllRows('profiles', 'id,username,username_key,bio,avatar_data,created_at', 'id'),
+                    fetchAllRows('player_stats', 'user_id,best_score,games_played,total_score', 'user_id')
+                ]);
+
+                const statsById = new Map(stats.map(row => [row.user_id, row]));
+                const nextPlayers = profiles.map(profile =>
+                    this.normalizePlayer(profile, statsById.get(profile.id) || {})
+                );
+
+                if (this.currentUserId) {
+                    const ownPlayer = await this.loadPlayerData(this.currentUserId);
+                    if (ownPlayer) {
+                        const index = nextPlayers.findIndex(p => p.id === ownPlayer.id);
+                        if (index >= 0) nextPlayers[index] = ownPlayer;
+                        else nextPlayers.push(ownPlayer);
+
+                        // La liste publique ne contient volontairement pas les rôles.
+                        // Un administrateur peut toutefois récupérer les rôles via
+                        // l'endpoint protégé, puis afficher correctement tous les admins.
+                        if (ownPlayer.admin) {
+                            try {
+                                const adminResult = await this.invokeFunction('admin-list-users', {});
+                                const adminRows = Array.isArray(adminResult.users) ? adminResult.users : [];
+                                const adminIds = new Set(adminRows
+                                    .filter(row => row && row.role === 'admin')
+                                    .map(row => String(row.id)));
+                                for (const player of nextPlayers) {
+                                    player.admin = adminIds.has(String(player.id));
+                                }
+                            } catch (roleError) {
+                                // Un souci de l'endpoint admin ne doit pas casser le classement.
+                                console.warn('Chargement des badges administrateur impossible :', roleError);
+                                ownPlayer.admin = true;
+                            }
+                        }
+                    }
                 }
+
+                nextPlayers.sort((a, b) =>
+                    (b.bestScore - a.bestScore) || (b.totalScore - a.totalScore)
+                );
+
+                this.players = nextPlayers;
+                this.lastDatabaseError = null;
+                if (typeof this.onPlayersUpdated === 'function') {
+                    this.onPlayersUpdated(this.players);
+                }
+                return this.players;
+            } catch (err) {
+                this.lastDatabaseError = err;
+                console.warn('Synchronisation Supabase du classement impossible :', err);
+                return this.players;
+            } finally {
+                this.leaderboardSyncPromise = null;
             }
-            this.players.sort((a, b) => (b.bestScore - a.bestScore) || (b.totalScore - a.totalScore));
-            if (typeof this.onPlayersUpdated === 'function') this.onPlayersUpdated(this.players);
-            return this.players;
-        } catch (err) {
-            console.warn('Chargement du classement impossible :', err);
-            return this.players;
-        }
+        })();
+
+        return this.leaderboardSyncPromise;
     }
 
     async findPlayerByUsername(rawUsername) {
@@ -2937,7 +3368,10 @@ class DatabaseManager {
     }
 
     async registerAccount(rawUsername, email, password) {
-        if (!this.isReady || !this.supabase) await this.init();
+        if (!this.isReady || !this.supabase) {
+            const connected = await this.init();
+            if (!connected) throw new Error('Connexion à Supabase impossible. Réessaie dans quelques instants.');
+        }
         const username = String(rawUsername || '').trim();
         const cleanEmail = String(email || '').trim();
         if (username.length < 3 || username.length > 20) throw new Error("Le nom d'utilisateur doit contenir entre 3 et 20 caractères.");
@@ -2948,43 +3382,45 @@ class DatabaseManager {
     }
 
     async loginAccount(rawUsername, password) {
-        if (!this.isReady || !this.supabase) await this.init();
+        if (!this.isReady || !this.supabase) {
+            const connected = await this.init();
+            if (!connected) throw new Error('Connexion à Supabase impossible. Réessaie dans quelques instants.');
+        }
         const username = String(rawUsername || '').trim();
         if (!username) throw new Error("Saisis ton nom d'utilisateur.");
         if (!password) throw new Error('Saisis ton mot de passe.');
 
         const result = await this.invokeFunction('login-player', { username, password });
-        const sessionObj = result.session || result.data?.session || result;
-        const accessToken = sessionObj.access_token || result.access_token;
-        const refreshToken = sessionObj.refresh_token || result.refresh_token;
-
-        if (accessToken && refreshToken) {
-            const { error } = await this.supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken
-            });
-            if (error) throw error;
+        const candidates = [result?.session, result?.data?.session, result?.data, result];
+        const sessionObj = candidates.find(candidate => candidate?.access_token && candidate?.refresh_token);
+        if (!sessionObj) {
+            throw new Error('Le serveur de connexion n’a pas renvoyé de session Supabase valide. Vérifie la fonction login-player.');
         }
+
+        const { error: sessionError } = await this.supabase.auth.setSession({
+            access_token: sessionObj.access_token,
+            refresh_token: sessionObj.refresh_token
+        });
+        if (sessionError) throw sessionError;
 
         const { data, error: userError } = await this.supabase.auth.getUser();
-        const resolvedUserId = data?.user?.id || sessionObj?.user?.id || result?.user?.id;
-        if ((userError && !resolvedUserId) || !resolvedUserId) {
-            throw new Error('La session a été créée, mais le compte n’a pas pu être vérifié.');
+        if (userError || !data?.user?.id) {
+            throw new Error('Supabase a reçu la session, mais n’a pas pu vérifier le compte. Reconnecte-toi.');
         }
 
-        this.currentUserId = resolvedUserId;
-        const player = await this.loadPlayerData(resolvedUserId);
+        this.currentUserId = data.user.id;
+        const player = await this.loadPlayerData(data.user.id);
         if (!player) throw new Error('Compte authentifié, mais profil introuvable dans la base de données.');
         await this.fetchLeaderboard();
         return player;
     }
 
     async signOut() {
-        this.currentUserId = null;
         if (this.supabase) {
             const { error } = await this.supabase.auth.signOut();
             if (error) throw error;
         }
+        this.currentUserId = null;
     }
 
     async updatePlayerScore(player, score) {
@@ -3006,27 +3442,15 @@ class DatabaseManager {
             });
         }
 
-        try {
-            await this.invokeFunction('save-game-result', { score: cleanScore });
-            const updated = await this.loadPlayerData(player.id);
-            if (updated) {
-                const index = this.players.findIndex(p => p.id === updated.id);
-                if (index >= 0) this.players[index] = updated;
-                await this.fetchLeaderboard();
-                return updated;
-            }
-        } catch (err) {
-            console.warn('Repli local après erreur Edge Function save-game-result :', err);
+        await this.invokeFunction('save-game-result', { score: cleanScore });
+        const updated = await this.loadPlayerData(player.id);
+        if (!updated) {
+            throw new Error('La partie a été envoyée, mais le profil n’a pas pu être rechargé.');
         }
-
-        return {
-            ...player,
-            bestScore: Math.max(Number(player.bestScore || 0), cleanScore),
-            gamesPlayed: Number(player.gamesPlayed || 0) + 1,
-            totalScore: Number(player.totalScore || 0) + cleanScore,
-            coins: Number(player.coins || 0) + cleanScore,
-            recentScores: [...(player.recentScores || []), cleanScore].slice(-10)
-        };
+        const index = this.players.findIndex(p => p.id === updated.id);
+        if (index >= 0) this.players[index] = updated;
+        await this.fetchLeaderboard();
+        return updated;
     }
 
     async updatePlayerCustomization(player, patch) {
@@ -3060,20 +3484,14 @@ class DatabaseManager {
                 unlockedSkins: [...unlocked]
             });
         }
-        try {
-            await this.invokeFunction('select-skin', { skinId });
-            const updated = await this.loadPlayerData(player.id);
-            if (updated) {
-                const index = this.players.findIndex(p => p.id === updated.id);
-                if (index >= 0) this.players[index] = updated;
-                return updated;
-            }
-        } catch (err) {
-            console.warn('Repli sélection skin local :', err);
+        await this.invokeFunction('select-skin', { skinId });
+        const updated = await this.loadPlayerData(player.id);
+        if (!updated) {
+            throw new Error('Le skin a été envoyé, mais le profil n’a pas pu être rechargé depuis Supabase.');
         }
-        const unlocked = new Set(player.unlockedSkins || ['default']);
-        unlocked.add(skinId);
-        return { ...player, selectedSkin: skinId, unlockedSkins: [...unlocked] };
+        const index = this.players.findIndex(p => p.id === updated.id);
+        if (index >= 0) this.players[index] = updated;
+        return updated;
     }
 
     async purchaseSkin(player, skinId) {
@@ -3163,16 +3581,8 @@ class DatabaseManager {
         return targetPlayer;
     }
 
-    async adminDeleteUser(targetPlayer) {
-        await this.invokeFunction('admin-delete-user', { userId: targetPlayer.id });
-        this.players = this.players.filter(p => p.id !== targetPlayer.id);
-        this.adminPlayers = this.adminPlayers.filter(p => p.id !== targetPlayer.id);
-        if (this.currentUserId === targetPlayer.id) {
-            await this.signOut();
-            return;
-        }
-        await this.fetchLeaderboard();
-        await this.fetchAdminUsers();
+    async adminDeleteUser() {
+        throw new Error('La suppression de comptes est désactivée pour protéger les données des joueurs.');
     }
 }
 
@@ -3186,34 +3596,59 @@ class SoundEngine {
         this.analyser = null;
         this.dataArray = null;
         this.audioInitialized = false;
+        this.musicWanted = false;
         this.synthTimer = null;
         this.synthStep = 0;
         this.synthActive = false;
         this._slowTarget = 1;
         this._slowTimer = null;
+
+        this._bindAutoplayUnlock();
+    }
+
+    _bindAutoplayUnlock() {
+        const unlock = () => {
+            this.init();
+            if (this.enabled && this.musicWanted) {
+                this.startMusic();
+            }
+            if (this.audioEl && !this.audioEl.paused) {
+                window.removeEventListener('pointerdown', unlock, true);
+                window.removeEventListener('keydown', unlock, true);
+                window.removeEventListener('touchstart', unlock, true);
+            }
+        };
+        window.addEventListener('pointerdown', unlock, true);
+        window.addEventListener('keydown', unlock, true);
+        window.addEventListener('touchstart', unlock, true);
     }
 
     init() {
         if (!this.ctx) {
             const AudioContext = window.AudioContext || window.webkitAudioContext;
-            this.ctx = new AudioContext();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.enabled ? this.volume : 0;
-            this.masterGain.connect(this.ctx.destination);
+            if (AudioContext) {
+                this.ctx = new AudioContext();
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = this.enabled ? this.volume : 0;
+                this.masterGain.connect(this.ctx.destination);
 
-            if (this.audioEl && !this.audioInitialized) {
-                try {
-                    const source = this.ctx.createMediaElementSource(this.audioEl);
-                    this.analyser = this.ctx.createAnalyser();
-                    this.analyser.fftSize = 64;
-                    source.connect(this.analyser);
-                    this.analyser.connect(this.masterGain);
-                    this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-                    this.audioInitialized = true;
-                } catch (_) {}
+                if (this.audioEl && !this.audioInitialized) {
+                    try {
+                        const source = this.ctx.createMediaElementSource(this.audioEl);
+                        this.analyser = this.ctx.createAnalyser();
+                        this.analyser.fftSize = 64;
+                        this.analyser.smoothingTimeConstant = 0.78;
+                        source.connect(this.analyser);
+                        this.analyser.connect(this.masterGain);
+                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                        this.audioInitialized = true;
+                    } catch (_) {
+                        this.audioInitialized = false;
+                    }
+                }
             }
         }
-        if (this.ctx.state === 'suspended') {
+        if (this.ctx && this.ctx.state === 'suspended') {
             this.ctx.resume().catch(() => {});
         }
     }
@@ -3222,24 +3657,28 @@ class SoundEngine {
         if (this.analyser && this.dataArray && this.enabled && this.audioEl && !this.audioEl.paused) {
             this.analyser.getByteFrequencyData(this.dataArray);
             let sum = 0;
-            for (let i = 0; i < 4; i++) sum += this.dataArray[i];
-            const val = (sum / 4) / 255;
-            if (val > 0.03) return val;
+            for (let i = 0; i < 6; i++) sum += this.dataArray[i];
+            const val = (sum / 6) / 255;
+            if (val > 0.02) return val;
         }
-        if (this.enabled && this.synthActive) {
+        if (this.enabled && (this.synthActive || (this.audioEl && !this.audioEl.paused))) {
             const phase = (performance.now() * 0.008) % (Math.PI * 2);
-            return Math.pow(Math.max(0, Math.sin(phase)), 3) * 0.65;
+            return Math.pow(Math.max(0, Math.sin(phase)), 3) * 0.55;
         }
         return 0;
     }
 
     setEnabled(flag) {
-        this.enabled = flag;
+        this.enabled = Boolean(flag);
         if (this.masterGain && this.ctx) {
             this.masterGain.gain.setTargetAtTime(this.enabled ? this.volume : 0, this.ctx.currentTime, 0.03);
         }
+        if (this.audioEl) {
+            this.audioEl.muted = !this.enabled;
+            this.audioEl.volume = this.enabled ? this.volume : 0;
+        }
         if (this.enabled) {
-            this.startMusic();
+            if (this.musicWanted) this.startMusic();
         } else {
             this.stopBeat();
         }
@@ -3251,7 +3690,7 @@ class SoundEngine {
             this.masterGain.gain.setTargetAtTime(this.enabled ? this.volume : 0, this.ctx.currentTime, 0.03);
         }
         if (this.audioEl) {
-            this.audioEl.volume = this.volume;
+            this.audioEl.volume = this.enabled ? this.volume : 0;
         }
     }
 
@@ -3335,6 +3774,7 @@ class SoundEngine {
     }
 
     _blip(type, f0, f1, dur, vol, delay = 0) {
+        if (!this.ctx || !this.masterGain) return;
         const now = this.ctx.currentTime + delay;
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -3350,21 +3790,39 @@ class SoundEngine {
         osc.stop(now + dur + 0.02);
     }
 
+    /* 1. Survol discret de bouton */
     playHover() {
         if (!this._uiReady(false)) return;
-        this._blip('sine', 1250, 1700, 0.045, 0.05);
+        this._blip('sine', 1320, 1780, 0.04, 0.045);
     }
 
+    /* 2. Clic de bouton standard */
     playClick() {
         if (!this._uiReady(true)) return;
-        this._blip('triangle', 520, 840, 0.085, 0.16);
-        this._blip('sine', 1040, 1680, 0.07, 0.05, 0.015);
+        this._blip('triangle', 540, 880, 0.085, 0.16);
+        this._blip('sine', 1080, 1680, 0.065, 0.055, 0.015);
     }
 
+    /* 3. Action retour / fermeture / quitter vers le menu */
     playBack() {
         if (!this._uiReady(true)) return;
-        this._blip('triangle', 600, 300, 0.12, 0.15);
-        this._blip('sine', 300, 190, 0.1, 0.06, 0.03);
+        this._blip('triangle', 620, 310, 0.11, 0.16);
+        this._blip('sine', 310, 185, 0.11, 0.07, 0.035);
+    }
+
+    /* 4. Validation / achat / équipement de sphère */
+    playConfirm() {
+        if (!this._uiReady(true)) return;
+        this._blip('triangle', 523.25, 659.25, 0.09, 0.16, 0);
+        this._blip('sine', 659.25, 1046.5, 0.14, 0.18, 0.065);
+        this._blip('sine', 1318.5, 1567.98, 0.12, 0.08, 0.11);
+    }
+
+    /* 5. Erreur / alerte / fonds insuffisants */
+    playError() {
+        if (!this._uiReady(true)) return;
+        this._blip('sawtooth', 210, 145, 0.12, 0.14, 0);
+        this._blip('sawtooth', 165, 110, 0.16, 0.15, 0.095);
     }
 
     playSlowMo() {
@@ -3416,15 +3874,25 @@ class SoundEngine {
     }
 
     startMusic() {
+        this.musicWanted = true;
         if (!this.enabled) return;
         this.init();
         if (this.audioEl) {
+            this.audioEl.loop = true;
+            this.audioEl.muted = false;
             this.audioEl.volume = this.volume;
-            this.audioEl.play().then(() => {
-                this.synthActive = true;
-            }).catch(() => {
-                this.startSynthLoop();
-            });
+            const playPromise = this.audioEl.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(() => {
+                    if (this.synthTimer) {
+                        clearInterval(this.synthTimer);
+                        this.synthTimer = null;
+                    }
+                    this.synthActive = true;
+                }).catch(() => {
+                    this.startSynthLoop();
+                });
+            }
         } else {
             this.startSynthLoop();
         }
@@ -3604,7 +4072,7 @@ class NeonRushGame {
         }));
 
         this.roadDistance = 0;
-        this.spawnTimer = 1.5;
+        this.spawnTimer = 0.65;
         this.obstacleCounter = 0;
         this.baseSpeed = 25;
         this.currentSpeed = this.baseSpeed;
@@ -3623,8 +4091,26 @@ class NeonRushGame {
     }
 
     getActiveSkin() {
-        const skinId = this.currentUser?.selectedSkin || 'default';
+        // Toujours lire le skin actuellement équipé (après sélection/achat ou reconnexion).
+        const skinId = this.currentUser && this.currentUser.selectedSkin
+            ? String(this.currentUser.selectedSkin)
+            : 'default';
         return getSkinById(skinId);
+    }
+
+    getActiveSkinHue() {
+        const hex = String(this.getActiveSkin().colorMid || '#00e5ff').replace('#', '');
+        if (!/^[0-9a-f]{6}$/i.test(hex)) return 190;
+        const r = parseInt(hex.slice(0, 2), 16) / 255;
+        const g = parseInt(hex.slice(2, 4), 16) / 255;
+        const b = parseInt(hex.slice(4, 6), 16) / 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const delta = max - min;
+        if (!delta) return 0;
+        let hue = max === r ? 60 * (((g - b) / delta) % 6)
+            : max === g ? 60 * ((b - r) / delta + 2)
+            : 60 * ((r - g) / delta + 4);
+        return (hue + 360) % 360;
     }
 
     isBossActive() {
@@ -3923,11 +4409,18 @@ class NeonRushGame {
         this.particles = [];
         this.lineTrail = [];
         this.sphereParticles3D = [];
-        this.spawnTimer = 1.5;
         this.obstacleCounter = 0;
         this.resetSlowMo();
-        this.roadAppearProgress = 0.15;
+        this.roadAppearProgress = 1;
         this.chromaticPulse = 0.6;
+
+        /* Pré-remplissage immédiat de la piste devant le joueur (aucun temps mort au démarrage) */
+        const initialZPositions = [24, 42, 60, 78, 96];
+        for (let i = 0; i < initialZPositions.length; i++) {
+            const preferredLane = i === 0 ? 1 : (Math.random() < 0.5 ? -1 : 1);
+            this.spawnObstacle(initialZPositions[i], preferredLane);
+        }
+        this.spawnTimer = 0.65;
 
         const bossBadgeHud = document.getElementById('hud-boss-status');
         if (bossBadgeHud) {
@@ -4030,22 +4523,65 @@ class NeonRushGame {
         }
     }
 
-    spawnObstacle() {
+    isFlatTrackAt(relativeZ) {
+        const worldDist = this.roadDistance + relativeZ;
+        const before = this.getTrackProfile(worldDist - 1.8);
+        const here = this.getTrackProfile(worldDist);
+        const after = this.getTrackProfile(worldDist + 1.8);
+        const slope = Math.abs((after.y - before.y) / 3.6);
+        return !here.inLoop && Math.abs(here.rollAngle) < 0.1 && slope < 0.16;
+    }
+
+    findFlatSpawnZ(startZ = 115) {
+        // Recherche devant le joueur sur plusieurs cycles de piste.
+        // On vérifie aussi les alentours pour éviter de placer un obstacle
+        // juste au bord d'une pente ou d'une zone inclinée.
+        const minZ = Math.max(startZ, this.playerZ + 35);
+        const isSpaced = (candidate) =>
+            !this.obstacles.some((obstacle) => Math.abs(obstacle.z - candidate) < 14);
+
+        // Priorité aux portions réellement plates.
+        for (let offset = 0; offset <= 560; offset += 2) {
+            const candidate = minZ + offset;
+            if (
+                isSpaced(candidate) &&
+                this.isFlatTrackAt(candidate) &&
+                this.isFlatTrackAt(candidate - 2) &&
+                this.isFlatTrackAt(candidate + 2)
+            ) {
+                return candidate;
+            }
+        }
+
+        // Sécurité : ne pas annuler toute génération si aucune portion
+        // parfaitement plate n'est trouvée. On évite au minimum les loopings.
+        for (let offset = 0; offset <= 560; offset += 2) {
+            const candidate = minZ + offset;
+            const profile = this.getTrackProfile(this.roadDistance + candidate);
+            if (isSpaced(candidate) && !profile.inLoop) return candidate;
+        }
+
+        return null;
+    }
+
+    spawnObstacle(customZ = null, customLane = null) {
+        const requestedZ = customZ !== null ? customZ : 115;
+        const spawnZ = this.findFlatSpawnZ(requestedZ);
+        if (spawnZ === null) return;
         this.obstacleCounter++;
-        const lane = Math.random() < 0.5 ? -1 : 1;
+        const lane = customLane !== null ? customLane : (Math.random() < 0.5 ? -1 : 1);
         const types = ['pyramid', 'shifter', 'jumper', 'pulser', 'sway', 'phantom', 'spinner', 'twin_prism'];
         const type = (this.obstacleCounter <= 2) ? 'pyramid' : types[Math.floor(Math.random() * types.length)];
         const obsHue = ((Number(this.hue) || 190) + 130 + Math.random() * 60) % 360;
-
         this.obstacles.push({
             id: this.obstacleCounter,
             lane,
             x: lane * this.laneOffset,
             yOffset: 0,
-            z: this.maxZ,
+            z: spawnZ,
             type,
             hue: obsHue,
-            spawnScale: 0.05,
+            spawnScale: customZ !== null ? 1.0 : 0.12,
             scored: false,
             shifted: false,
             phase: Math.random() * Math.PI * 2,
@@ -4066,13 +4602,14 @@ class NeonRushGame {
         const crashColor = this.isBossActive() ? '#00e5ff' : (skinConfig.colorMid || `hsl(${this.hue}, 100%, 60%)`);
         this.spawnParticles(this.playerX, this.playerRadius, this.playerZ, crashColor, 36);
 
-        if (this.score > this.bestScore) this.bestScore = this.score;
+        const isNewRecord = this.score > this.bestScore;
+        if (isNewRecord) this.bestScore = this.score;
         this.updateScoreHUD();
 
         document.getElementById('hud').classList.add('hidden');
         document.getElementById('final-score').textContent = this.score;
         document.getElementById('final-coins').textContent = `+${this.score}`;
-        document.getElementById('new-record-badge').style.display = (this.score === this.bestScore && this.score > 0) ? 'inline-block' : 'none';
+        document.getElementById('new-record-badge').style.display = (isNewRecord && this.score > 0) ? 'inline-block' : 'none';
         clearTimeout(this.gameOverTimer);
         this.gameOverTimer = setTimeout(() => {
             if (this.state === 'GAMEOVER') document.getElementById('gameover-screen').classList.remove('hidden');
@@ -4204,14 +4741,14 @@ class NeonRushGame {
             this.spawnTimer -= dt;
             if (this.spawnTimer <= 0) {
                 this.spawnObstacle();
-                this.spawnTimer = Math.max(0.58, 24 / this.currentSpeed);
+                this.spawnTimer = Math.max(0.55, 18 / this.currentSpeed);
             }
         }
 
         for (let i = this.obstacles.length - 1; i >= 0; i--) {
             const obs = this.obstacles[i];
             obs.z -= moveStep;
-            obs.spawnScale = Math.min(1, obs.spawnScale + dt * 4.5);
+            obs.spawnScale = Math.min(1, obs.spawnScale + dt * 5.5);
             obs.phase += dt * 5.5;
             obs.spinAngle += dt * 3.2;
 
@@ -4283,6 +4820,7 @@ class NeonRushGame {
         ctx.fillRect(0, 0, this.width, this.height);
 
         const droneB = (this.camBlend > 0.001 && this.cam) ? smooth01(this.camBlend) : 0;
+        const themeHue = this.getActiveSkinHue();
         if (droneB > 0) this.drawDroneSky(ctx, droneB);
 
         if (this.postFxEnabled && droneB < 0.999) {
@@ -4291,8 +4829,8 @@ class NeonRushGame {
                 this.width * 0.5, horizonY, 10,
                 this.width * 0.5, horizonY, this.width * 0.62
             );
-            glowGrad.addColorStop(0, `hsla(${this.hue}, 100%, 50%, 0.18)`);
-            glowGrad.addColorStop(0.5, `hsla(${(this.hue + 60) % 360}, 90%, 35%, 0.07)`);
+            glowGrad.addColorStop(0, `hsla(${themeHue}, 100%, 50%, 0.18)`);
+            glowGrad.addColorStop(0.5, `hsla(${(themeHue + 60) % 360}, 90%, 35%, 0.07)`);
             glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
             ctx.globalAlpha = 1 - droneB;
             ctx.fillStyle = glowGrad;
@@ -4302,7 +4840,8 @@ class NeonRushGame {
     }
 
     drawDroneSky(ctx, b) {
-        const c = this.cam, W = this.width, H = this.height;
+        const W = this.width, H = this.height;
+        const themeHue = this.getActiveSkinHue();
 
         if (this.postFxEnabled) {
             const glows = [[0, 0, 1, 0.24], [0, 0, -1, 0.12]];
@@ -4311,8 +4850,8 @@ class NeonRushGame {
                 if (!p) continue;
                 const r = W * (0.42 + 0.1 * Math.min(2, p.vz));
                 const grad = ctx.createRadialGradient(p.x, p.y, 8, p.x, p.y, r);
-                grad.addColorStop(0, `hsla(${this.hue}, 100%, 55%, ${ga * b})`);
-                grad.addColorStop(0.5, `hsla(${(this.hue + 60) % 360}, 90%, 35%, ${ga * 0.35 * b})`);
+                grad.addColorStop(0, `hsla(${themeHue}, 100%, 55%, ${ga * b})`);
+                grad.addColorStop(0.5, `hsla(${(themeHue + 60) % 360}, 90%, 35%, ${ga * 0.35 * b})`);
                 grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, W, H);
@@ -4341,7 +4880,7 @@ class NeonRushGame {
 
         for (let hIdx = 0; hIdx < SURROUNDING_HIGHWAYS.length; hIdx++) {
             const hwCfg = SURROUNDING_HIGHWAYS[hIdx];
-            const hwHue = (this.hue + hwCfg.hueOffset) % 360;
+            const hwHue = (this.getActiveSkinHue() + hwCfg.hueOffset) % 360;
 
             for (let i = steps - 1; i >= 0; i--) {
                 const z1 = zStart + i * zStep;
@@ -4444,7 +4983,7 @@ class NeonRushGame {
         const activeSteps = Math.floor(totalSteps * this.roadAppearProgress);
         const zStart = 1.0;
         const zStep = (this.maxZ - zStart) / totalSteps;
-        const roadHue = this.hue;
+        const roadHue = this.getActiveSkinHue();
         const deckThickness = 0.55;
         const curbWidth = 0.3;
         const curbHeight = 0.22;
@@ -4694,20 +5233,6 @@ class NeonRushGame {
         ctx.save();
         ctx.translate(centerProj.x, centerProj.y);
 
-        if (isBoss) {
-            ctx.save();
-            ctx.rotate(this.elapsed * 2.4);
-            ctx.strokeStyle = '#00e5ff';
-            ctx.lineWidth = 3;
-            ctx.shadowColor = '#00e5ff';
-            ctx.shadowBlur = 18 * apiCfg.bloomMult;
-            ctx.setLineDash([radiusPx * 0.45, radiusPx * 0.22]);
-            ctx.beginPath();
-            ctx.arc(0, 0, radiusPx * 1.32, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-        }
-
         const useBloom = this.bloomEnabled && (this.quality === 'high' || this.quality === 'ultra') && apiCfg.bloomMult > 0.4;
         draw3DSphere(ctx, radiusPx, skinConfig, this.sphereRoll, yawAngle, useBloom);
 
@@ -4725,6 +5250,7 @@ class NeonRushGame {
             const baseH = 1.28 * obs.spawnScale;
             const yBase = obs.yOffset;
             const pulseMod = obs.type === 'pulser' ? 1 + Math.sin(obs.phase * 1.4) * 0.25 : 1;
+            const faces = [];   // triangles projetés de cet obstacle, pour y peindre le numéro
 
             const renderSinglePrism = (cx, w, h, hueVal, alphaMult = 1.0, rotateAngle = 0) => {
                 const pBL = this.project(cx - w * pulseMod, yBase, obs.z);
@@ -4759,6 +5285,7 @@ class NeonRushGame {
                 ctx.stroke();
 
                 ctx.restore();
+                faces.push({ pBL, pBR, pTop, a: fog * alphaMult });
             };
 
             if (obs.type === 'twin_prism') {
@@ -4771,6 +5298,61 @@ class NeonRushGame {
                 renderSinglePrism(obs.x, baseW, baseH, obs.hue, 0.98, obs.spinAngle);
             } else {
                 renderSinglePrism(obs.x, baseW, baseH, obs.hue, 0.98, 0);
+            }
+
+            // Numéro peint sur la face du pic (et non flottant) : il suit la taille du pic et
+            // n'apparaît qu'en s'approchant, quand il devient réellement lisible.
+            const idStr = String(obs.id);
+            let nearVis = 0;
+            let tipFace = null;
+            for (let f = 0; f < faces.length; f++) {
+                const F = faces[f];
+                if (F.pBL.behind || F.pBR.behind || F.pTop.behind) continue;
+                const wPx = Math.abs(F.pBR.x - F.pBL.x);
+                const hPx = Math.abs((F.pBL.y + F.pBR.y) * 0.5 - F.pTop.y);
+                const fontPx = Math.min(40, hPx * 0.42, (wPx * 0.56) / (Math.max(2, idStr.length) * 0.62));
+                const vis = Math.max(0, Math.min(1, (fontPx - 10) / 8)) * F.a;
+                if (vis <= 0.02) continue;
+                nearVis = Math.max(nearVis, vis);
+                if (!tipFace) tipFace = F;
+
+                const cx = (F.pBL.x + F.pBR.x + F.pTop.x) / 3;
+                const cy = (F.pBL.y + F.pBR.y + F.pTop.y) / 3;
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(F.pBL.x, F.pBL.y);
+                ctx.lineTo(F.pBR.x, F.pBR.y);
+                ctx.lineTo(F.pTop.x, F.pTop.y);
+                ctx.closePath();
+                ctx.clip();
+                ctx.globalAlpha = vis;
+                ctx.font = `900 ${fontPx.toFixed(1)}px Orbitron, Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = Math.max(1, fontPx * 0.14);
+                ctx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
+                ctx.strokeText(idStr, cx, cy);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(idStr, cx, cy);
+                ctx.restore();
+            }
+
+            // Étiquette des pics spéciaux : même règle, visible seulement de près, collée à la pointe.
+            if (obs.type !== 'pyramid' && tipFace && nearVis > 0.05) {
+                const typeLabels = {
+                    shifter: 'MOBILE', jumper: 'SAUTEUR', pulser: 'PULSE',
+                    sway: 'ONDULE', phantom: 'FANTÔME', spinner: 'ROTATIF', twin_prism: 'DOUBLE'
+                };
+                const wPx = Math.abs(tipFace.pBR.x - tipFace.pBL.x);
+                ctx.save();
+                ctx.globalAlpha = Math.min(0.95, nearVis);
+                ctx.font = `800 ${Math.max(8, Math.min(13, wPx * 0.12)).toFixed(1)}px Arial, sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillStyle = '#f5d0fe';
+                ctx.fillText(`✦ ${typeLabels[obs.type] || 'SPÉCIAL'}`, tipFace.pTop.x, tipFace.pTop.y - 6);
+                ctx.restore();
             }
         }
     }
@@ -5041,7 +5623,7 @@ window.onload = async function () {
     const canvas = document.getElementById('gameCanvas');
     const sound = new SoundEngine();
     const db = new DatabaseManager();
-    const dialog = new CyberDialog();
+    const dialog = new CyberDialog(sound);
     const game = new NeonRushGame(canvas, sound, db);
 
     const loadingScreen = document.getElementById('loading-screen');
@@ -5090,11 +5672,21 @@ window.onload = async function () {
     let shopAnimPhase = 0;
 
     function getAvatarHTML(avatarData) {
+        avatarData = String(avatarData || '');
         if (!avatarData) {
             return `<svg viewBox="0 0 24 24" fill="#00e5ff"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>`;
         }
-        if (avatarData.startsWith('data:image') || avatarData.startsWith('http')) {
-            return `<img src="${avatarData}" alt="Avatar">`;
+        const isSafeDataImage = /^data:image\/(?:png|jpe?g|gif|webp);base64,[a-z0-9+/]+=*$/i.test(avatarData);
+        let isSafeRemoteImage = false;
+        if (/^https?:\/\//i.test(avatarData)) {
+            try {
+                const avatarUrl = new URL(avatarData);
+                isSafeRemoteImage = avatarUrl.protocol === 'https:' || avatarUrl.protocol === 'http:';
+            } catch (_) {}
+        }
+        if (isSafeDataImage || isSafeRemoteImage) {
+            const safeSrc = avatarData.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+            return `<img src="${safeSrc}" alt="Avatar" referrerpolicy="no-referrer">`;
         }
         const palettes = [
             ['#00e5ff', '#0284c7'],
@@ -5123,8 +5715,10 @@ window.onload = async function () {
         btn.dataset.preset = presetStr;
         btn.title = `Avatar ${idx + 1}`;
         btn.innerHTML = getAvatarHTML(presetStr);
+        btn.addEventListener('pointerenter', () => sound.playHover());
         btn.addEventListener('click', async () => {
             if (!currentPlayer) return;
+            sound.playClick();
             try {
                 currentPlayer = await db.updatePlayerCustomization(currentPlayer, { avatarData: presetStr });
                 game.currentUser = currentPlayer;
@@ -5171,8 +5765,14 @@ window.onload = async function () {
         }
     }
 
-    tabLogin.addEventListener('click', () => setAuthMode('login'));
-    tabRegister.addEventListener('click', () => setAuthMode('register'));
+    tabLogin.addEventListener('click', () => {
+        sound.playClick();
+        setAuthMode('login');
+    });
+    tabRegister.addEventListener('click', () => {
+        sound.playClick();
+        setAuthMode('register');
+    });
 
     function showAuthScreen() {
         startScreen.classList.add('hidden');
@@ -5195,7 +5795,10 @@ window.onload = async function () {
 
     function applyUserUI(player) {
         currentPlayer = player;
+        // Garder le joueur courant et son skin équipé synchronisés avec le moteur.
         game.currentUser = player;
+        const cachedIndex = db.players.findIndex(p => String(p.id) === String(player.id));
+        if (cachedIndex >= 0) db.players[cachedIndex] = { ...db.players[cachedIndex], ...player };
         game.bestScore = Number(player.bestScore || 0);
 
         menuPlayerName.textContent = player.username;
@@ -5237,7 +5840,7 @@ window.onload = async function () {
     }
 
     authGuestBtn.addEventListener('click', () => {
-        sound.playClick();
+        sound.playConfirm();
         const guest = db.getGuestPlayer();
         applyUserUI(guest);
         showMainMenu();
@@ -5245,6 +5848,7 @@ window.onload = async function () {
 
     authForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        sound.playClick();
         setAuthError('');
         const rawUsername = authUsernameInput.value.trim();
         const email = authEmailInput.value.trim();
@@ -5253,16 +5857,27 @@ window.onload = async function () {
         try {
             authSubmitBtn.disabled = true;
             if (authMode === 'register') {
-                await db.registerAccount(rawUsername, email, password);
-                const loggedPlayer = await db.loginAccount(rawUsername, password);
-                applyUserUI(loggedPlayer);
-                showMainMenu();
+                const registration = await db.registerAccount(rawUsername, email, password);
+                authPasswordInput.value = '';
+                setAuthMode('login');
+                authUsernameInput.value = rawUsername;
+                sound.playConfirm();
+                await dialog.show({
+                    type: 'info',
+                    title: 'INSCRIPTION ENREGISTRÉE',
+                    message: registration?.requiresEmailConfirmation === false
+                        ? 'Ton compte a été créé. Tu peux maintenant te connecter.'
+                        : 'Ton compte a été créé. Consulte ta boîte mail et confirme ton adresse si Supabase demande une validation, puis connecte-toi.',
+                    confirmText: 'COMPRIS'
+                });
             } else {
                 const loggedPlayer = await db.loginAccount(rawUsername, password);
+                sound.playConfirm();
                 applyUserUI(loggedPlayer);
                 showMainMenu();
             }
         } catch (err) {
+            sound.playError();
             setAuthError(err.message || 'Erreur lors de la connexion.');
         } finally {
             authSubmitBtn.disabled = false;
@@ -5356,6 +5971,7 @@ window.onload = async function () {
             const card = document.createElement('div');
             card.className = `shop-item-card ${isSelected ? 'selected' : ''}`;
             card.style.setProperty('--card-accent', skin.colorMid);
+            card.addEventListener('pointerenter', () => sound.playHover());
 
             let badgeHtml = '';
             let actionClass = '';
@@ -5395,11 +6011,14 @@ window.onload = async function () {
             drawShopCardPreview(cvs, skin, shopAnimPhase);
 
             card.addEventListener('click', async () => {
-                sound.playClick();
-                if (isSelected) return;
+                if (isSelected) {
+                    sound.playClick();
+                    return;
+                }
                 try {
                     if (isUnlocked) {
                         currentPlayer = await db.selectSkin(currentPlayer, skin.id);
+                        sound.playConfirm();
                     } else {
                         if (!canAfford) {
                             await dialog.show({
@@ -5418,6 +6037,7 @@ window.onload = async function () {
                         });
                         if (!confirmed) return;
                         currentPlayer = await db.purchaseSkin(currentPlayer, skin.id);
+                        sound.playConfirm();
                     }
                     applyUserUI(currentPlayer);
                     renderShop();
@@ -5679,6 +6299,7 @@ window.onload = async function () {
                     game.currentUser = currentPlayer;
                     applyUserUI(currentPlayer);
                     openProfileModal(currentPlayer);
+                    sound.playConfirm();
                 } catch (err) {
                     await dialog.show({ type: 'error', title: 'ERREUR', message: err.message || 'Impossible de mettre à jour la photo.' });
                 }
@@ -5749,10 +6370,13 @@ window.onload = async function () {
                 <div class="pod-sub">MOY ${r.avg} • ${r.games} P</div>
             </div>`;
         }).join('');
-        podEl.querySelectorAll('.pod').forEach(el => el.addEventListener('click', () => {
-            const found = raw.find(x => String(x.id) === el.dataset.uid);
-            if (found) { sound.playClick(); openProfileModal(found); }
-        }));
+        podEl.querySelectorAll('.pod').forEach(el => {
+            el.addEventListener('pointerenter', () => sound.playHover());
+            el.addEventListener('click', () => {
+                const found = raw.find(x => String(x.id) === el.dataset.uid);
+                if (found) { sound.playClick(); openProfileModal(found); }
+            });
+        });
 
         const q = lbState.filter.trim().toLowerCase();
         const rows = ranked.filter(r => !q || String(r.p.username || '').toLowerCase().includes(q));
@@ -5805,7 +6429,19 @@ window.onload = async function () {
             if (freshMe) { currentPlayer = freshMe; game.currentUser = freshMe; }
             const shownName = document.getElementById('profile-username').textContent;
             const shownPlayer = db.players.find(p => p.username === shownName) || currentPlayer;
+            const bioInput = document.getElementById('profile-bio-input');
+            const bioDraft = bioInput.value;
+            const bioHadFocus = document.activeElement === bioInput;
+            const selectionStart = bioInput.selectionStart;
+            const selectionEnd = bioInput.selectionEnd;
             openProfileModal(shownPlayer);
+            if (shownPlayer && currentPlayer && shownPlayer.id === currentPlayer.id) {
+                bioInput.value = bioDraft;
+                if (bioHadFocus) {
+                    bioInput.focus({ preventScroll: true });
+                    bioInput.setSelectionRange(selectionStart, selectionEnd);
+                }
+            }
         }
     };
 
@@ -5908,8 +6544,8 @@ window.onload = async function () {
             info.innerHTML = `
                 <div class="avatar-circle ${p.admin ? 'boss-border' : ''}">${getAvatarHTML(p.avatarData)}</div>
                 <div>
-                    <div style="font-weight:700; font-size:1.05rem;">${p.username} ${p.admin ? '<span class="admin-tag">ADMIN</span>' : ''}</div>
-                    <div style="font-size:0.85rem; color:rgba(255,255,255,0.65);">Record : ${p.bestScore} • Néon-Flux : ${p.coins || 0}</div>
+                    <div style="font-weight:700; font-size:1.05rem;">${esc(p.username)} ${p.admin ? '<span class="admin-tag">ADMIN</span>' : ''}</div>
+                    <div style="font-size:0.85rem; color:rgba(255,255,255,0.65);">Record : ${Number(p.bestScore) || 0} • Néon-Flux : ${Number(p.coins) || 0}</div>
                 </div>
             `;
 
@@ -5920,7 +6556,10 @@ window.onload = async function () {
             profileBtn.type = 'button';
             profileBtn.className = 'mini-btn';
             profileBtn.textContent = 'PROFIL';
-            profileBtn.addEventListener('click', () => openProfileModal(p));
+            profileBtn.addEventListener('click', () => {
+                sound.playClick();
+                openProfileModal(p);
+            });
 
             const scoreBtn = document.createElement('button');
             scoreBtn.type = 'button';
@@ -5952,10 +6591,26 @@ window.onload = async function () {
             const coinsBtn = document.createElement('button');
             coinsBtn.type = 'button';
             coinsBtn.className = 'mini-btn gold';
-            coinsBtn.textContent = '+500 FLUX';
+            coinsBtn.textContent = 'AJOUTER FLUX';
             coinsBtn.addEventListener('click', async () => {
+                const amountInput = await dialog.show({
+                    type: 'question',
+                    title: 'AJOUTER DU NÉON-FLUX',
+                    message: `Solde actuel de ${p.username} : ${Number(p.coins) || 0}. Combien de FLUX ajouter ?`,
+                    showInput: true,
+                    defaultValue: '500',
+                    confirmText: 'AJOUTER',
+                    cancelText: 'ANNULER'
+                });
+                if (amountInput === null) return;
+                const amount = Math.floor(Number(amountInput));
+                if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000) {
+                    await dialog.show({ type: 'error', title: 'MONTANT INVALIDE', message: 'Entre un montant positif inférieur ou égal à 1 000 000.' });
+                    return;
+                }
+                sound.playConfirm();
                 try {
-                    await db.adminGiveCoins(p, 500);
+                    await db.adminGiveCoins(p, amount);
                     if (currentPlayer && currentPlayer.id === p.id) {
                         currentPlayer = await db.loadPlayerData(currentPlayer.id) || currentPlayer;
                         applyUserUI(currentPlayer);
@@ -5971,6 +6626,7 @@ window.onload = async function () {
             roleBtn.className = 'mini-btn';
             roleBtn.textContent = p.admin ? 'RETIRER ADMIN' : 'PROMOUVOIR ADMIN';
             roleBtn.addEventListener('click', async () => {
+                sound.playClick();
                 try {
                     await db.adminToggleRole(p);
                     if (currentPlayer && currentPlayer.id === p.id) {
@@ -5983,39 +6639,12 @@ window.onload = async function () {
                 }
             });
 
-            const delBtn = document.createElement('button');
-            delBtn.type = 'button';
-            delBtn.className = 'mini-btn danger';
-            delBtn.textContent = 'SUPPRIMER';
-            delBtn.addEventListener('click', async () => {
-                const confirmed = await dialog.show({
-                    type: 'warning',
-                    title: 'SUPPRESSION DÉFINITIVE',
-                    message: `Supprimer définitivement le compte de ${p.username} ?`,
-                    confirmText: 'SUPPRIMER',
-                    cancelText: 'ANNULER'
-                });
-                if (!confirmed) return;
-                try {
-                    const wasSelf = currentPlayer && currentPlayer.id === p.id;
-                    await db.adminDeleteUser(p);
-                    if (wasSelf) {
-                        currentPlayer = null;
-                        game.currentUser = null;
-                        showAuthScreen();
-                        return;
-                    }
-                    await renderAdminUsers();
-                } catch (err) {
-                    await dialog.show({ type: 'error', title: 'ERREUR', message: err.message || 'Suppression impossible.' });
-                }
-            });
-
+            // Les boutons étaient créés, mais jamais ajoutés au conteneur :
+            // ils restaient donc invisibles dans la liste des joueurs.
             actions.appendChild(profileBtn);
             actions.appendChild(scoreBtn);
             actions.appendChild(coinsBtn);
             actions.appendChild(roleBtn);
-            actions.appendChild(delBtn);
 
             row.appendChild(info);
             row.appendChild(actions);
@@ -6187,7 +6816,7 @@ window.onload = async function () {
     });
 
     document.getElementById('close-options-btn').addEventListener('click', () => {
-        sound.playBack();
+        sound.playConfirm();
         optionsScreen.classList.add('hidden');
     });
 
@@ -6212,7 +6841,7 @@ window.onload = async function () {
     });
 
     document.getElementById('resume-btn').addEventListener('click', () => {
-        sound.playClick();
+        sound.playConfirm();
         resumePause();
     });
 
@@ -6230,7 +6859,7 @@ window.onload = async function () {
 
     document.getElementById('start-btn').addEventListener('click', () => {
         sound.init();
-        sound.playClick();
+        sound.playConfirm();
         sound.startMusic();
         startScreen.classList.add('hidden');
         hud.classList.remove('hidden');
@@ -6239,7 +6868,7 @@ window.onload = async function () {
 
     document.getElementById('restart-btn').addEventListener('click', () => {
         sound.init();
-        sound.playClick();
+        sound.playConfirm();
         sound.startMusic();
         gameoverScreen.classList.add('hidden');
         hud.classList.remove('hidden');
@@ -6252,7 +6881,7 @@ window.onload = async function () {
     });
 
     window.addEventListener('keydown', (e) => {
-        if (['ArrowLeft', 'ArrowRight', 'Space', 'Escape'].includes(e.code)) {
+        if (['Space', 'ArrowLeft', 'ArrowRight', 'Escape'].includes(e.code)) {
             if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
             e.preventDefault();
         }
@@ -6280,7 +6909,7 @@ window.onload = async function () {
                 sound.playClick();
                 openPause();
             } else if (game.state === 'PAUSED') {
-                sound.playClick();
+                sound.playConfirm();
                 resumePause();
             }
             return;
@@ -6292,8 +6921,9 @@ window.onload = async function () {
         }
     });
 
+    // pointerdown : réaction immédiate à l'appui (clic gauche, tap tactile ou stylet), sans attendre le relâchement.
     canvas.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.button !== 0 || !e.isPrimary) return;
         if (game.state === 'PLAYING') {
             game.switchLane();
         }
