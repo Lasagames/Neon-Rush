@@ -3291,6 +3291,11 @@ async loadPlayerData(userId) {
         if (!this.isReady || !this.supabase) return null;
         const { data, error } = await this.supabase.auth.getUser();
         if (error || !data?.user) {
+        if (!data.user.email_confirmed_at) {
+    await this.supabase.auth.signOut();
+    this.currentUserId = null;
+    return null;
+}
             this.currentUserId = null;
             return null;
         }
@@ -3453,6 +3458,14 @@ const nextPlayers = publicPlayers.map(profile =>
         if (sessionError) throw sessionError;
 
         const { data, error: userError } = await this.supabase.auth.getUser();
+        if (!data.user.email_confirmed_at) {
+    await this.supabase.auth.signOut();
+    this.currentUserId = null;
+
+    throw new Error(
+        "Ton adresse e-mail n'est pas encore confirmée. Consulte ta boîte mail pour valider ton compte avant de jouer."
+    );
+}
         if (userError || !data?.user?.id) {
             throw new Error('Supabase a reçu la session, mais n’a pas pu vérifier le compte. Reconnecte-toi.');
         }
@@ -3656,8 +3669,30 @@ async fetchAdminUsers() {
         return await this.refreshAdminTarget(targetPlayer);
     }
 
-    async adminDeleteUser() {
-        throw new Error('La suppression de comptes est désactivée pour protéger les données des joueurs.');
+    async adminDeleteUser(targetPlayer) {
+        const userId = String(targetPlayer?.id || '').trim();
+        if (!userId) throw new Error('Joueur invalide : identifiant de compte manquant.');
+        if (userId === String(this.currentUserId || '')) {
+            throw new Error('Tu ne peux pas supprimer ton propre compte depuis le panneau admin.');
+        }
+
+        // La fonction Edge vérifie elle-même la session, le rôle admin,
+        // protège le dernier administrateur et supprime les données liées.
+        await this.invokeFunction('admin-delete-user', { userId });
+
+        this.adminPlayers = this.adminPlayers.filter(
+            player => String(player.id) !== userId
+        );
+        this.players = this.players.filter(
+            player => String(player.id) !== userId
+        );
+
+        // Recharge le classement depuis Supabase pour retirer le compte partout.
+        await this.fetchLeaderboard();
+        if (typeof this.onPlayersUpdated === 'function') {
+            this.onPlayersUpdated(this.players);
+        }
+        return true;
     }
 }
 
@@ -6776,12 +6811,56 @@ window.onload = async function () {
                 }
             });
 
-            // Les boutons étaient créés, mais jamais ajoutés au conteneur :
-            // ils restaient donc invisibles dans la liste des joueurs.
+            const deleteBtn = document.createElement('button');
+            deleteBtn.type = 'button';
+            deleteBtn.className = 'mini-btn danger';
+            deleteBtn.textContent = 'SUPPRIMER';
+
+            const isSelf = String(p.id) === String(db.currentUserId || '');
+            deleteBtn.disabled = isSelf;
+            if (isSelf) {
+                deleteBtn.title = 'Tu ne peux pas supprimer ton propre compte.';
+                deleteBtn.style.opacity = '0.45';
+                deleteBtn.style.cursor = 'not-allowed';
+            }
+
+            deleteBtn.addEventListener('click', async () => {
+                if (isSelf) return;
+                sound.playClick();
+                const confirmed = await dialog.show({
+                    type: 'warning',
+                    title: 'SUPPRESSION DÉFINITIVE',
+                    message: `Confirmer la suppression du compte de ${p.username} ? Son compte et ses données de jeu seront définitivement supprimés. Cette action est irréversible.`,
+                    confirmText: 'SUPPRIMER',
+                    cancelText: 'ANNULER'
+                });
+                if (!confirmed) return;
+
+                deleteBtn.disabled = true;
+                try {
+                    await db.adminDeleteUser(p);
+                    sound.playConfirm();
+                    await renderAdminUsers();
+                    await dialog.show({
+                        type: 'info',
+                        title: 'COMPTE SUPPRIMÉ',
+                        message: `Le compte de ${p.username} a bien été supprimé.`
+                    });
+                } catch (err) {
+                    await dialog.show({
+                        type: 'error',
+                        title: 'ERREUR DE SUPPRESSION',
+                        message: err.message || 'Impossible de supprimer ce compte.'
+                    });
+                    deleteBtn.disabled = false;
+                }
+            });
+
             actions.appendChild(profileBtn);
             actions.appendChild(scoreBtn);
             actions.appendChild(coinsBtn);
             actions.appendChild(roleBtn);
+            actions.appendChild(deleteBtn);
 
             row.appendChild(info);
             row.appendChild(actions);
