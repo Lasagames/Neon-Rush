@@ -3339,7 +3339,7 @@ async loadPlayerData(userId) {
                 
 const publicPlayers = await fetchAllRows(
     'public_players',
-    'id,username,username_key,bio,avatar_data,created_at,best_score,games_played,total_score',
+    'id,username,username_key,bio,avatar_data,created_at,best_score,games_played,total_score,selected_skin',
     'id'
 );
 
