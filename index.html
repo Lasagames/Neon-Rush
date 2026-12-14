@@ -22,7 +22,8 @@
             padding: 0;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            /* Ne bloque pas les gestes tactiles des zones défilantes. */
+            touch-action: auto;
         }
 
         body, html {
@@ -93,6 +94,8 @@
             height: 100%;
             cursor: pointer;
             background: #000000;
+            /* Le jeu conserve ses gestes tactiles sans bloquer les menus défilants. */
+            touch-action: none;
         }
 
         /* Moniteur de performances (FPS / GPU / RAM) */
